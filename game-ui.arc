@@ -166,5 +166,140 @@ system_analysis "Chess application" {
     system_component "Game UI" {
         id: "SYS-GAME-UI"
         description: "The application the requirements are about: it lets players move pieces on a chess board"
+        allocated_functions: ["SF-READ", "SF-START", "SF-APPLY", "SF-HOLD", "SF-DRAW", "SF-REPORT"]
+        port in "stdin" {}
+        port out "stdout" {}
+    }
+    function "Enter moves" {
+        id: "SF-PLAY"
+        description: "Type a move when prompted, given the board and the refusals shown"
+        port in "board"
+        port in "message"
+        port in "prompt"
+        port out "input"
+    }
+    function "Read an input" {
+        id: "SF-READ"
+        description: "Prompt the player for a line of text, turn it into a move, refuse it when it is not in the move notation, and end the application when there is no more input"
+        port in "input"
+        port out "prompt"
+        port out "move"
+        port out "refusal"
+    }
+    function "Provide the start position" {
+        id: "SF-START"
+        description: "Give the standard chess initial position when a game starts"
+        port out "position"
+    }
+    function "Apply a move" {
+        id: "SF-APPLY"
+        description: "Put the piece of the source cell on the destination cell, in place of any occupant, or refuse the move when the source cell is empty or is the destination"
+        port in "move"
+        port in "position"
+        port out "new position"
+        port out "refusal"
+    }
+    function "Hold the position" {
+        id: "SF-HOLD"
+        description: "Keep the piece standing on each cell between two moves"
+        port in "start position"
+        port in "new position"
+        port out "position"
+    }
+    function "Draw the board" {
+        id: "SF-DRAW"
+        description: "Turn a position into text: a semi-graphic board with its coordinates, and pieces as FEN letters"
+        port in "position"
+        port out "board"
+    }
+    function "Report a refusal" {
+        id: "SF-REPORT"
+        description: "Tell the player why an input was refused"
+        port in "refusal"
+        port out "message"
+    }
+    actor "Player" {
+        id: "SA-PLAYER"
+        description: "Anyone playing, through the one terminal the application runs in"
+        allocated_functions: ["SF-PLAY"]
+        port out "entry"
+        port in "screen"
+    }
+    component_exchange "Standard input" { id: "CE-STDIN" from_port: "SA-PLAYER.entry" to_port: "SYS-GAME-UI.stdin" }
+    component_exchange "Standard output" { id: "CE-STDOUT" from_port: "SYS-GAME-UI.stdout" to_port: "SA-PLAYER.screen" }
+    functional_exchange "Input line" { id: "FE-INPUT" from: "SF-PLAY.input" to: "SF-READ.input" }
+    functional_exchange "Prompt" { id: "FE-PROMPT" from: "SF-READ.prompt" to: "SF-PLAY.prompt" }
+    functional_exchange "Move" { id: "FE-MOVE" from: "SF-READ.move" to: "SF-APPLY.move" }
+    functional_exchange "Input refusal" { id: "FE-BAD-INPUT" from: "SF-READ.refusal" to: "SF-REPORT.refusal" }
+    functional_exchange "Move refusal" { id: "FE-BAD-MOVE" from: "SF-APPLY.refusal" to: "SF-REPORT.refusal" }
+    functional_exchange "Start position" { id: "FE-START" from: "SF-START.position" to: "SF-HOLD.start position" }
+    functional_exchange "Position before the move" { id: "FE-BEFORE" from: "SF-HOLD.position" to: "SF-APPLY.position" }
+    functional_exchange "Position after the move" { id: "FE-AFTER" from: "SF-APPLY.new position" to: "SF-HOLD.new position" }
+    functional_exchange "Position to show" { id: "FE-SHOWN" from: "SF-HOLD.position" to: "SF-DRAW.position" }
+    functional_exchange "Board" { id: "FE-BOARD" from: "SF-DRAW.board" to: "SF-PLAY.board" }
+    functional_exchange "Refusal message" { id: "FE-MESSAGE" from: "SF-REPORT.message" to: "SF-PLAY.message" }
+    functional_chain "Start a game" {
+        id: "FC-START"
+        involves: ["SF-START", "FE-START", "SF-HOLD", "FE-SHOWN", "SF-DRAW", "FE-BOARD", "SF-PLAY"]
+        capability: "CAP-PLAY"
+    }
+    functional_chain "Move a piece" {
+        id: "FC-TURN"
+        involves: ["SF-PLAY", "FE-INPUT", "SF-READ", "FE-MOVE", "SF-APPLY", "FE-AFTER", "SF-HOLD", "FE-SHOWN", "SF-DRAW"]
+        capability: "CAP-TURN"
+    }
+    functional_chain "Refuse a malformed input" {
+        id: "FC-BAD-INPUT"
+        involves: ["SF-PLAY", "FE-INPUT", "SF-READ", "FE-BAD-INPUT", "SF-REPORT"]
+        capability: "CAP-TURN"
+    }
+    functional_chain "Refuse an impossible move" {
+        id: "FC-BAD-MOVE"
+        involves: ["SF-PLAY", "FE-INPUT", "SF-READ", "FE-MOVE", "SF-APPLY", "FE-BAD-MOVE", "SF-REPORT"]
+        capability: "CAP-TURN"
+    }
+    capability "Let a player move a piece" {
+        id: "CAP-TURN"
+        description: "Take one input, and show either the resulting position or why the input is refused"
+        precondition: "The current position is displayed"
+        postcondition: "The position after the move is displayed, or the position is unchanged and the refusal is reported"
+        realizes: "OC-TURN"
+        involves: ["SA-PLAYER", "SYS-GAME-UI", "SF-PLAY", "SF-READ", "SF-APPLY", "SF-HOLD", "SF-DRAW", "SF-REPORT", "FC-TURN", "FC-BAD-INPUT", "FC-BAD-MOVE"]
+    }
+    capability "Let players play a game" {
+        id: "CAP-PLAY"
+        description: "Show the start position, then take moves until the input ends"
+        precondition: "The application is started in a terminal"
+        postcondition: "The application has terminated"
+        realizes: "OC-PLAY"
+        includes: ["CAP-TURN"]
+        involves: ["SA-PLAYER", "SYS-GAME-UI", "SF-START", "SF-HOLD", "SF-DRAW", "SF-PLAY", "SF-READ", "FC-START"]
     }
 }
+trace "SA-PLAYER" realizes "OA-PLAYER" {}
+trace "SYS-GAME-UI" realizes "OE-GAME" {}
+trace "SF-PLAY" realizes "OAC-MOVE" {}
+trace "SF-READ" realizes "OAC-MOVE" {}
+trace "SF-APPLY" realizes "OAC-MOVE" {}
+trace "SF-START" realizes "OAC-START" {}
+trace "SF-HOLD" realizes "OAC-HOLD" {}
+trace "SF-DRAW" realizes "OAC-HOLD" {}
+trace "SF-START" satisfies "REQ-START" {}
+trace "SF-APPLY" satisfies "REQ-MOVE" {}
+trace "SF-APPLY" satisfies "REQ-CAPTURE" {}
+trace "SYS-GAME-UI" satisfies "REQ-STDIO" {}
+trace "SF-READ" satisfies "REQ-NOTATION" {}
+trace "SF-READ" satisfies "REQ-PROMPT" {}
+trace "SF-DRAW" satisfies "REQ-DISPLAY" {}
+trace "SF-DRAW" satisfies "REQ-BOARD" {}
+trace "SF-DRAW" satisfies "REQ-COORDINATES" {}
+trace "SF-DRAW" satisfies "REQ-PIECES" {}
+trace "SF-READ" satisfies "REQ-REJECT" {}
+trace "SF-APPLY" satisfies "REQ-REJECT" {}
+trace "SF-REPORT" satisfies "REQ-REJECT" {}
+trace "SF-READ" satisfies "REQ-END" {}
+trace "SYS-GAME-UI" satisfies "REQ-GUI" {}
+trace "CE-STDIN" allocates "FE-INPUT" {}
+trace "CE-STDOUT" allocates "FE-PROMPT" {}
+trace "CE-STDOUT" allocates "FE-BOARD" {}
+trace "CE-STDOUT" allocates "FE-MESSAGE" {}
