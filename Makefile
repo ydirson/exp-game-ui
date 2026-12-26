@@ -5,7 +5,7 @@
 #
 # CAPELLAMBSE_PYTHON: the interpreter py-capellambse is installed for.
 
-MODEL := xcpng9-status
+MODEL := game-ui
 BUILD := build
 SITE := $(BUILD)/site
 CAPELLAMBSE_PYTHON ?= python3

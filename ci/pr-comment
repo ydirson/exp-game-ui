@@ -20,7 +20,7 @@ pr=${1:?usage: ci/pr-comment PR_NUMBER BODY}
 body=${2:?missing BODY}
 case "$pr" in *[!0-9]*) echo "invalid PR number: $pr" >&2; exit 2 ;; esac
 
-marker="<!-- xcpng9-status-preview -->"
+marker="<!-- game-ui-preview -->"
 id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$pr/comments" \
     --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$marker\"))) | .id" | head -n1)
 if [ -n "$id" ]; then
