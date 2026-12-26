@@ -457,3 +457,132 @@ trace "LCE-POSITIONS" allocates "LFE-SHOWN" {}
 trace "LCE-REFUSALS" allocates "LFE-BAD-MOVE" {}
 trace "LC-TEXT" satisfies "REQ-STDIO" {}
 trace "LC-GAME" satisfies "REQ-GUI" {}
+
+physical_architecture "Python program in a terminal" {
+    node "Computer" {
+        id: "PN-COMPUTER"
+        description: "The computer the players share. It has Python 3.13 or later and the game_ui package installed"
+    }
+    node "Terminal" {
+        id: "PN-TERMINAL"
+        description: "Shows UTF-8 text in a fixed-width font, and sends the lines typed by the players"
+    }
+    node "Python interpreter" {
+        id: "PN-PYTHON"
+        description: "The process started by the game-ui command, an entry point declared in pyproject.toml as game_ui.text:main. It needs nothing beyond the standard library"
+        behavior_component "game_ui.text" {
+            id: "PB-TEXT"
+            description: "The module of the text interface. Its main() function is the entry point. It sets standard input and output to UTF-8 whatever the locale, replacing undecodable bytes so that their line is refused, then creates a Game and draws its board. Until the input ends, it has a move read and applied, then draws the board, or reports the refusal. When the input ends, it ends the line of the last prompt. Ctrl-C also ends it, without a traceback and with exit status 130"
+            rationale: "UTF-8 support is simply assumed, hence no regard for the locale"
+            allocated_component: "LC-TEXT"
+            port in "stdin"
+            port out "stdout"
+            port out "move"
+            port in "position"
+            port in "refusal"
+            function "Read an input" {
+                id: "PF-READ"
+                description: "Print the prompt '> ' without a line end, at once and whether or not a terminal is connected, then read one input line and parse it, less the white space around it, into two cells, or refuse it"
+                realizes: "LF-READ"
+                port in "input"
+                port out "prompt"
+                port out "move"
+            }
+            function "Draw the board" {
+                id: "PF-DRAW"
+                description: "Build the text of the board from a position, and print it"
+                realizes: "LF-DRAW"
+                port in "position"
+                port out "board"
+            }
+            function "Report a refusal" {
+                id: "PF-REPORT"
+                description: "Print why an input was refused, by the parsing or by the game. The wording belongs here, the game only gives a reason"
+                realizes: "LF-REPORT"
+                port in "refusal"
+                port out "message"
+            }
+        }
+        behavior_component "game_ui.game" {
+            id: "PB-GAME"
+            description: "The module of the game, with a Game class which realizes the Game access interface. It neither imports a user interface nor does any input or output. A cell position is a (column, row) pair of numbers from 0 to 7, a1 being (0, 0), and a piece is a type and a color, both members of enumerations, not text"
+            allocated_component: "LC-GAME"
+            port in "move"
+            port out "position"
+            port out "refusal"
+            function "Provide the start position" {
+                id: "PF-START"
+                description: "Creating a Game sets its position to the standard chess initial one"
+                realizes: "LF-START"
+            }
+            function "Hold the position" {
+                id: "PF-HOLD"
+                description: "The position of a Game, which others can only change through a move: a method gives the piece standing at a cell position, if any"
+                realizes: "LF-HOLD"
+                port out "position"
+            }
+            function "Apply a move" {
+                id: "PF-APPLY"
+                description: "The method of Game which takes a source and a destination cell and updates the position, or leaves it unchanged and raises an exception. The exception carries a reason, member of an enumeration, which is the first to apply of: cell out of the board, same source and destination, empty source cell"
+                realizes: "LF-APPLY"
+                port in "move"
+                port out "refusal"
+            }
+        }
+    }
+    node "Player" {
+        id: "PN-PLAYER"
+        description: "Anyone playing, at the keyboard and screen of the computer"
+        actor: true
+        behavior_component "Player at the terminal" {
+            id: "PB-PLAYER"
+            description: "What the player does with the program"
+            allocated_component: "LC-PLAYER"
+            port out "entry"
+            port in "screen"
+            function "Enter moves" {
+                id: "PF-PLAY"
+                description: "Type a move when prompted, given the board and the refusals shown"
+                realizes: "LF-PLAY"
+                port in "board"
+                port in "message"
+                port in "prompt"
+                port out "input"
+            }
+        }
+    }
+
+    functional_exchange "Input line" { id: "PFE-INPUT" from: "PF-PLAY.input" to: "PF-READ.input" }
+    functional_exchange "Prompt" { id: "PFE-PROMPT" from: "PF-READ.prompt" to: "PF-PLAY.prompt" }
+    functional_exchange "Move" { id: "PFE-MOVE" from: "PF-READ.move" to: "PF-APPLY.move" }
+    functional_exchange "Move refusal" { id: "PFE-BAD-MOVE" from: "PF-APPLY.refusal" to: "PF-REPORT.refusal" }
+    functional_exchange "Position to show" { id: "PFE-SHOWN" from: "PF-HOLD.position" to: "PF-DRAW.position" }
+    functional_exchange "Board" { id: "PFE-BOARD" from: "PF-DRAW.board" to: "PF-PLAY.board" }
+    functional_exchange "Refusal message" { id: "PFE-MESSAGE" from: "PF-REPORT.message" to: "PF-PLAY.message" }
+
+    physical_link "Keyboard and screen" { id: "PL-USER" from: "PN-PLAYER" to: "PN-TERMINAL" }
+    physical_link "Standard streams" { id: "PL-STDIO" from: "PN-TERMINAL" to: "PN-PYTHON" protocol: "UTF-8 text lines" }
+    physical_path "Player to program" { id: "PP-STDIO" involves: ["PL-USER", "PL-STDIO"] }
+
+    physical_exchange "Standard input" { id: "PCE-STDIN" from: "PB-PLAYER.entry" to: "PB-TEXT.stdin" }
+    physical_exchange "Standard output" { id: "PCE-STDOUT" from: "PB-TEXT.stdout" to: "PB-PLAYER.screen" }
+    physical_exchange "Move call" { id: "PCE-MOVE" from: "PB-TEXT.move" to: "PB-GAME.move" description: "Python method call" }
+    physical_exchange "Position read" { id: "PCE-POSITION" from: "PB-GAME.position" to: "PB-TEXT.position" description: "Python method call, one per cell" }
+    physical_exchange "Refusal raised" { id: "PCE-REFUSAL" from: "PB-GAME.refusal" to: "PB-TEXT.refusal" description: "Python exception carrying the reason" }
+}
+trace "PP-STDIO" allocates "PCE-STDIN" {}
+trace "PP-STDIO" allocates "PCE-STDOUT" {}
+trace "PCE-STDIN" allocates "PFE-INPUT" {}
+trace "PCE-STDOUT" allocates "PFE-PROMPT" {}
+trace "PCE-STDOUT" allocates "PFE-BOARD" {}
+trace "PCE-STDOUT" allocates "PFE-MESSAGE" {}
+trace "PCE-MOVE" allocates "PFE-MOVE" {}
+trace "PCE-POSITION" allocates "PFE-SHOWN" {}
+trace "PCE-REFUSAL" allocates "PFE-BAD-MOVE" {}
+trace "PCE-STDIN" realizes "LCE-STDIN" {}
+trace "PCE-STDOUT" realizes "LCE-STDOUT" {}
+trace "PCE-MOVE" realizes "LCE-MOVES" {}
+trace "PCE-POSITION" realizes "LCE-POSITIONS" {}
+trace "PCE-REFUSAL" realizes "LCE-REFUSALS" {}
+trace "PB-TEXT" satisfies "REQ-STDIO" {}
+trace "PB-GAME" satisfies "REQ-GUI" {}
