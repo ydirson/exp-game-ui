@@ -303,3 +303,157 @@ trace "CE-STDIN" allocates "FE-INPUT" {}
 trace "CE-STDOUT" allocates "FE-PROMPT" {}
 trace "CE-STDOUT" allocates "FE-BOARD" {}
 trace "CE-STDOUT" allocates "FE-MESSAGE" {}
+
+logical_architecture "Game and text interface" {
+    component "Player" {
+        id: "LC-PLAYER"
+        description: "Anyone playing, through the one terminal the application runs in"
+        actor: true
+        port out "entry"
+        port in "screen"
+        function "Enter moves" {
+            id: "LF-PLAY"
+            description: "Type a move when prompted, given the board and the refusals shown"
+            realizes: "SF-PLAY"
+            port in "board"
+            port in "message"
+            port in "prompt"
+            port out "input"
+        }
+    }
+    component "Text interface" {
+        id: "LC-TEXT"
+        description: "All that is specific to playing in a terminal: move notation, prompt, drawing and messages. It leads the exchange with the game, and could be replaced by a graphical interface"
+        port in "stdin"
+        port out "stdout"
+        port out "moves"
+        port in "positions"
+        port in "refusals"
+        function "Read an input" {
+            id: "LF-READ"
+            description: "Prompt the player for a line of text, turn it into a move, refuse it when it is not in the move notation, and end the application when there is no more input"
+            realizes: "SF-READ"
+            port in "input"
+            port out "prompt"
+            port out "move"
+            port out "refusal"
+        }
+        function "Draw the board" {
+            id: "LF-DRAW"
+            description: "Turn a position into text: a semi-graphic board with its coordinates, and pieces as FEN letters"
+            realizes: "SF-DRAW"
+            port in "position"
+            port out "board"
+        }
+        function "Report a refusal" {
+            id: "LF-REPORT"
+            description: "Tell the player why an input was refused, whether by the text interface or by the game"
+            realizes: "SF-REPORT"
+            port in "refusal"
+            port out "message"
+        }
+    }
+    component "Game" {
+        id: "LC-GAME"
+        description: "The position and what a move does to it. It knows neither text nor any user interface"
+        port in "moves"
+        port out "positions"
+        port out "refusals"
+        function "Provide the start position" {
+            id: "LF-START"
+            description: "Give the standard chess initial position when a game starts"
+            realizes: "SF-START"
+            port out "position"
+        }
+        function "Hold the position" {
+            id: "LF-HOLD"
+            description: "Keep the piece standing on each cell between two moves"
+            realizes: "SF-HOLD"
+            port in "start position"
+            port in "new position"
+            port out "position"
+        }
+        function "Apply a move" {
+            id: "LF-APPLY"
+            description: "Put the piece of the source cell on the destination cell, in place of any occupant, or refuse the move when a cell is out of the board, or when the source cell is empty or is the destination"
+            realizes: "SF-APPLY"
+            port in "move"
+            port in "position"
+            port out "new position"
+            port out "refusal"
+        }
+    }
+
+    functional_exchange "Input line" { id: "LFE-INPUT" from: "LF-PLAY.input" to: "LF-READ.input" }
+    functional_exchange "Prompt" { id: "LFE-PROMPT" from: "LF-READ.prompt" to: "LF-PLAY.prompt" }
+    functional_exchange "Move" { id: "LFE-MOVE" from: "LF-READ.move" to: "LF-APPLY.move" }
+    functional_exchange "Input refusal" { id: "LFE-BAD-INPUT" from: "LF-READ.refusal" to: "LF-REPORT.refusal" }
+    functional_exchange "Move refusal" { id: "LFE-BAD-MOVE" from: "LF-APPLY.refusal" to: "LF-REPORT.refusal" }
+    functional_exchange "Start position" { id: "LFE-START" from: "LF-START.position" to: "LF-HOLD.start position" }
+    functional_exchange "Position before the move" { id: "LFE-BEFORE" from: "LF-HOLD.position" to: "LF-APPLY.position" }
+    functional_exchange "Position after the move" { id: "LFE-AFTER" from: "LF-APPLY.new position" to: "LF-HOLD.new position" }
+    functional_exchange "Position to show" { id: "LFE-SHOWN" from: "LF-HOLD.position" to: "LF-DRAW.position" }
+    functional_exchange "Board" { id: "LFE-BOARD" from: "LF-DRAW.board" to: "LF-PLAY.board" }
+    functional_exchange "Refusal message" { id: "LFE-MESSAGE" from: "LF-REPORT.message" to: "LF-PLAY.message" }
+
+    component_exchange "Standard input" { id: "LCE-STDIN" from_port: "LC-PLAYER.entry" to_port: "LC-TEXT.stdin" }
+    component_exchange "Standard output" { id: "LCE-STDOUT" from_port: "LC-TEXT.stdout" to_port: "LC-PLAYER.screen" }
+    component_exchange "Moves" { id: "LCE-MOVES" from_port: "LC-TEXT.moves" to_port: "LC-GAME.moves" description: "A source cell and a destination cell, not text" }
+    component_exchange "Positions" { id: "LCE-POSITIONS" from_port: "LC-GAME.positions" to_port: "LC-TEXT.positions" description: "Which piece stands on each cell, at the start and after each move" }
+    component_exchange "Refusals" { id: "LCE-REFUSALS" from_port: "LC-GAME.refusals" to_port: "LC-TEXT.refusals" description: "Why the game did not apply a move: cell out of the board, same source and destination, or empty source cell" }
+
+    interface "Game access" {
+        id: "IF-GAME"
+        from: "LC-GAME"
+        to: "LC-TEXT"
+        description: "All a user interface needs from the game: start one, get its position, and ask for a move, which is either applied or refused. A graphical interface would use the same one"
+    }
+
+    capability_realization "Take a move and show its outcome" {
+        id: "CR-TURN"
+        description: "The text interface reads a move, the game applies or refuses it, and the text interface shows the outcome"
+        precondition: "The current position is displayed"
+        postcondition: "The position after the move is displayed, or the position is unchanged and the refusal is reported"
+        realizes: "CAP-TURN"
+        involves: ["LC-PLAYER", "LC-TEXT", "LC-GAME"]
+    }
+    capability_realization "Run a game" {
+        id: "CR-PLAY"
+        description: "The text interface shows the start position of the game, then takes moves until the input ends"
+        precondition: "The application is started in a terminal"
+        postcondition: "The application has terminated"
+        realizes: "CAP-PLAY"
+        includes: ["CR-TURN"]
+        involves: ["LC-PLAYER", "LC-TEXT", "LC-GAME"]
+    }
+}
+
+scenario "A move, then a refusal" {
+    id: "SC-TURN"
+    capability: "CR-TURN"
+    participants: ["LC-PLAYER", "LC-TEXT", "LC-GAME"]
+    message "LC-TEXT" -> "LC-PLAYER" "prompt" { exchange: "LCE-STDOUT" }
+    message "LC-PLAYER" -> "LC-TEXT" "e2e4" { exchange: "LCE-STDIN" }
+    message "LC-TEXT" -> "LC-GAME" "move from e2 to e4" { exchange: "LCE-MOVES" }
+    message "LC-GAME" -> "LC-TEXT" "new position" { exchange: "LCE-POSITIONS" }
+    message "LC-TEXT" -> "LC-PLAYER" "board" { exchange: "LCE-STDOUT" }
+    message "LC-TEXT" -> "LC-PLAYER" "prompt again" { exchange: "LCE-STDOUT" }
+    message "LC-PLAYER" -> "LC-TEXT" "e2e4 again" { exchange: "LCE-STDIN" }
+    message "LC-TEXT" -> "LC-GAME" "move from the now empty e2" { exchange: "LCE-MOVES" }
+    message "LC-GAME" -> "LC-TEXT" "refusal: e2 is empty" { exchange: "LCE-REFUSALS" }
+    message "LC-TEXT" -> "LC-PLAYER" "message" { exchange: "LCE-STDOUT" }
+}
+trace "LC-PLAYER" realizes "SA-PLAYER" {}
+trace "LC-TEXT" realizes "SYS-GAME-UI" {}
+trace "LC-GAME" realizes "SYS-GAME-UI" {}
+trace "LCE-STDIN" realizes "CE-STDIN" {}
+trace "LCE-STDOUT" realizes "CE-STDOUT" {}
+trace "LCE-STDIN" allocates "LFE-INPUT" {}
+trace "LCE-STDOUT" allocates "LFE-PROMPT" {}
+trace "LCE-STDOUT" allocates "LFE-BOARD" {}
+trace "LCE-STDOUT" allocates "LFE-MESSAGE" {}
+trace "LCE-MOVES" allocates "LFE-MOVE" {}
+trace "LCE-POSITIONS" allocates "LFE-SHOWN" {}
+trace "LCE-REFUSALS" allocates "LFE-BAD-MOVE" {}
+trace "LC-TEXT" satisfies "REQ-STDIO" {}
+trace "LC-GAME" satisfies "REQ-GUI" {}
