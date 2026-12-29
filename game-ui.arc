@@ -586,3 +586,191 @@ trace "PCE-POSITION" realizes "LCE-POSITIONS" {}
 trace "PCE-REFUSAL" realizes "LCE-REFUSALS" {}
 trace "PB-TEXT" satisfies "REQ-STDIO" {}
 trace "PB-GAME" satisfies "REQ-GUI" {}
+
+enumeration "Color" {
+    id: "EN-COLOR"
+    description: "The side a piece belongs to. An Enum of game_ui.game"
+    values: ["WHITE", "BLACK"]
+}
+
+enumeration "PieceType" {
+    id: "EN-PIECE-TYPE"
+    description: "What a piece is, whatever its color. An Enum of game_ui.game"
+    values: ["KING", "QUEEN", "ROOK", "BISHOP", "KNIGHT", "PAWN"]
+}
+
+enumeration "RefusalReason" {
+    id: "EN-REFUSAL-REASON"
+    description: "Why the game refuses a move, the first to apply in this order. An Enum of game_ui.game"
+    values: ["OUT_OF_BOARD", "SAME_CELL", "EMPTY_SOURCE"]
+}
+
+class "CellPosition" {
+    id: "CL-CELL-POSITION"
+    description: "Where a cell is on the board: column and row go from 0 to 7, a1 being (0, 0) and h8 (7, 7). A NamedTuple of game_ui.game"
+    column: "int"
+    row: "int"
+}
+
+class "Piece" {
+    id: "CL-PIECE"
+    description: "A piece, without the cell it stands on. A NamedTuple of game_ui.game"
+    type: "PieceType"
+    color: "Color"
+}
+
+class "MoveRefused" {
+    id: "CL-MOVE-REFUSED"
+    description: "The exception raised when the game refuses a move. An Exception of game_ui.game, without any text for the player"
+    reason: "RefusalReason"
+}
+
+exchange_item "Game()" {
+    id: "EI-GAME"
+    description: "Operation of the Game access interface (IF-GAME): start a game, with the standard chess initial position"
+    mechanism: "OPERATION"
+}
+
+exchange_item "Game.piece_at(position: CellPosition) -> Piece | None" {
+    id: "EI-PIECE-AT"
+    description: "Operation of the Game access interface (IF-GAME), carried by LCE-POSITIONS: the piece standing at a cell position, or None when the cell is empty. Raises ValueError when the position is out of the board"
+    mechanism: "OPERATION"
+    elements: ["CL-CELL-POSITION", "CL-PIECE"]
+}
+
+exchange_item "Game.move(source: CellPosition, destination: CellPosition) -> None" {
+    id: "EI-MOVE"
+    description: "Operation of the Game access interface (IF-GAME), carried by LCE-MOVES: move the piece standing at the source to the destination, in place of any occupant. Raises MoveRefused, carried by LCE-REFUSALS, and changes nothing when the move is refused"
+    mechanism: "OPERATION"
+    elements: ["CL-CELL-POSITION", "CL-MOVE-REFUSED"]
+}
+
+exchange_item "Board text" {
+    id: "EI-BOARD-TEXT"
+    description: "What LCE-STDOUT carries for a position, here the start one:
+  ┌───┬───┬───┬───┬───┬───┬───┬───┐
+8 │ r │ n │ b │ q │ k │ b │ n │ r │
+  ├───┼───┼───┼───┼───┼───┼───┼───┤
+7 │ p │ p │ p │ p │ p │ p │ p │ p │
+  ├───┼───┼───┼───┼───┼───┼───┼───┤
+6 │   │   │   │   │   │   │   │   │
+  ├───┼───┼───┼───┼───┼───┼───┼───┤
+5 │   │   │   │   │   │   │   │   │
+  ├───┼───┼───┼───┼───┼───┼───┼───┤
+4 │   │   │   │   │   │   │   │   │
+  ├───┼───┼───┼───┼───┼───┼───┼───┤
+3 │   │   │   │   │   │   │   │   │
+  ├───┼───┼───┼───┼───┼───┼───┼───┤
+2 │ P │ P │ P │ P │ P │ P │ P │ P │
+  ├───┼───┼───┼───┼───┼───┼───┼───┤
+1 │ R │ N │ B │ Q │ K │ B │ N │ R │
+  └───┴───┴───┴───┴───┴───┴───┴───┘
+    a   b   c   d   e   f   g   h"
+    mechanism: "FLOW"
+}
+
+exchange_item "Refusal text" {
+    id: "EI-REFUSAL-TEXT"
+    description: "What LCE-STDOUT carries for a refusal, on a line of its own.
+- input not in the move notation: Not a move: type source and destination cells, as in e2e4
+- SAME_CELL: Source and destination are the same cell
+- EMPTY_SOURCE, for example from e2: No piece on e2
+- OUT_OF_BOARD has no text, the move notation having no cell out of the board"
+    mechanism: "FLOW"
+}
+
+note "Out of scope: standard output closed before the program ends, as in 'game-ui | head -1'. The traceback Python then shows is accepted" {
+    id: "NOTE-CLOSED-OUTPUT"
+    about: ["PB-TEXT"]
+}
+
+note "Packaging: pyproject.toml uses the setuptools build backend, and the game_ui package lives in src/game_ui/" {
+    id: "NOTE-PACKAGING"
+    about: ["PN-PYTHON"]
+}
+
+note "The test cases are run by pytest" {
+    id: "NOTE-TESTS"
+    about: ["PB-GAME", "PB-TEXT"]
+}
+
+test_case "Start position" {
+    id: "TC-START"
+    description: "The game starts from the standard chess position"
+    method: "test"
+    verifies: ["REQ-START"]
+    procedure: "Create a Game, and call piece_at for each of the 64 cells"
+    expected: "The 32 pieces stand on their initial cells, and the other cells are empty"
+}
+
+test_case "Any piece to any other cell" {
+    id: "TC-MOVE"
+    description: "No chess rule restricts the moves"
+    method: "test"
+    verifies: ["REQ-MOVE"]
+    procedure: "In a new Game, move a black piece first, then the same one again, then a white rook over other pieces, then a pawn backwards"
+    expected: "Each move is applied: the source is empty, and the piece stands at the destination"
+}
+
+test_case "Capture" {
+    id: "TC-CAPTURE"
+    description: "The occupant of the destination disappears, whatever its color"
+    method: "test"
+    verifies: ["REQ-CAPTURE"]
+    procedure: "In a new Game, move a piece onto one of the other color; in another, onto one of its own color. Compare the 64 cells before and after"
+    expected: "Only the source and the destination changed, and the moved piece replaced the occupant"
+}
+
+test_case "Moves refused by the game" {
+    id: "TC-GAME-REFUSAL"
+    description: "The game refuses what is not a move, whatever the user interface"
+    method: "test"
+    verifies: ["REQ-REJECT"]
+    procedure: "In a new Game, call move from and to positions out of the board (negative ones included), from a cell to itself (empty or not), and from an empty cell. Call piece_at out of the board"
+    expected: "MoveRefused is raised with the first reason to apply, and no cell changed. piece_at raises ValueError"
+}
+
+test_case "Session" {
+    id: "TC-SESSION"
+    description: "What a player sees from the start to the end of the input"
+    method: "test"
+    verifies: ["REQ-STDIO", "REQ-PROMPT", "REQ-DISPLAY"]
+    procedure: "Run the game-ui command with e2e4, a malformed input and e7e5 on its standard input, a pipe"
+    expected: "Standard output holds the start position, a prompt, the position after e2e4, a prompt, a refusal, a prompt, the position after e7e5 and a last prompt, whose line is ended"
+}
+
+test_case "Move notation" {
+    id: "TC-NOTATION"
+    description: "The source comes before the destination, and white space around the move is ignored"
+    method: "test"
+    verifies: ["REQ-NOTATION"]
+    procedure: "Enter a1h8, then h8a1 with spaces and tabs around it and a carriage return at its end"
+    expected: "The white rook goes from a1 to h8 in place of the black one, then back to a1"
+}
+
+test_case "Board drawing" {
+    id: "TC-BOARD"
+    description: "The board is drawn as specified, whatever the locale"
+    method: "test"
+    verifies: ["REQ-BOARD", "REQ-COORDINATES", "REQ-PIECES"]
+    procedure: "Run the game-ui command in a UTF-8 locale, then in one which is not"
+    expected: "In both cases, standard output starts with the start position drawn as in EI-BOARD-TEXT, encoded in UTF-8"
+}
+
+test_case "Refused inputs" {
+    id: "TC-INPUT-REFUSAL"
+    description: "What is not a move is reported, and changes nothing"
+    method: "test"
+    verifies: ["REQ-REJECT"]
+    procedure: "Enter an empty line, E2E4, e2, e2e9, i2e4, e2 e4, e2e4e5, bytes which are not UTF-8, e2e2 and e3e4, then the move e2e4"
+    expected: "Each refused input gives its message of EI-REFUSAL-TEXT without the board, and the board after e2e4 shows no other change"
+}
+
+test_case "End of the program" {
+    id: "TC-END"
+    description: "The program ends with its input, or on Ctrl-C"
+    method: "test"
+    verifies: ["REQ-END"]
+    procedure: "Run the game-ui command with an empty input, then with a last line without a line end. Run it again, and send it SIGINT while it waits for an input"
+    expected: "It terminates each time, the last line having been handled. SIGINT gives no traceback, and exit status 130"
+}
