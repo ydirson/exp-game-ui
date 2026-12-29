@@ -42,6 +42,23 @@ In addition, an arclang design must pass the following checks:
 `make check` runs all of these (set `CAPELLAMBSE_PYTHON` to that
 interpreter), as CI does.
 
+## Decisions belong to the developer
+
+Never take the initiative of a change to what the application does or to its
+design: ask the developer for confirmation first, and wait for the answer
+before writing it to the model or to the code.  This covers in particular:
+
+* adding, dropping or rewording a requirement so that its meaning changes
+* settling a behavior the developer did not specify (what is displayed, which
+  inputs are accepted, error cases, exit status...), even when a choice is
+  needed to go on, or seems obvious
+* changing a step which is already validated
+
+State each proposed change explicitly, including what it forbids or excludes,
+rather than mentioning it in passing or once it is done.  An answer about one
+proposal is not an agreement on the others: ask again about those left
+unanswered.
+
 ## Element IDs
 
 arclang forbids reusing an element ID.  The MCP enforces this, so to change an
