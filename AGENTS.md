@@ -24,6 +24,11 @@ the next one only when the current one is validated:
 3. system analysis
 4. logical architecture
 5. physical architecture
+6. detailed design
+
+The detailed design defines what the code needs and the architecture leaves
+open, starting with the interfaces between components: their operations, the
+data exchanged, the errors.  Don't start coding before it is validated.
 
 In addition, an arclang design must pass the following checks:
 
