@@ -1,0 +1,1807 @@
+{
+  "metadata": {
+    "title": "Game UI",
+    "version": "1.0.0",
+    "description": "Complete architecture with 11 components, 40 interfaces, and 13 requirements",
+    "total_requirements": 13,
+    "total_components": 11,
+    "total_interfaces": 40,
+    "total_functions": 16
+  },
+  "requirements": [
+    {
+      "category": "interface",
+      "requirements": [
+        {
+          "id": "REQ-STDIO",
+          "description": "All players shall interact with the game through the same standard input and standard output",
+          "priority": "High",
+          "category": "interface",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-NOTATION",
+          "description": "A player shall enter a move on a line of its own, as the source cell followed by the destination cell, each one a lower-case column letter from a to h and a row digit from 1 to 8, as in e2e4. White space around the move shall be ignored",
+          "priority": "High",
+          "category": "interface",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-PROMPT",
+          "description": "The text interface shall show a prompt whenever it waits for an input",
+          "priority": "High",
+          "category": "interface",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-BOARD",
+          "description": "The text interface shall draw the board with semi-graphic characters encoded in UTF-8: box-drawing lines around the cells, and blanks in the empty ones",
+          "priority": "High",
+          "category": "interface",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-COORDINATES",
+          "description": "The text interface shall show the column letters and the row digits of the move notation along the board, with row 8 on top and column a on the left",
+          "priority": "High",
+          "category": "interface",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-PIECES",
+          "description": "The text interface shall show each piece by its FEN letter: K, Q, R, B, N, P for white, k, q, r, b, n, p for black",
+          "priority": "High",
+          "category": "interface",
+          "safety_level": null,
+          "traces_to": []
+        }
+      ]
+    },
+    {
+      "category": "evolution",
+      "requirements": [
+        {
+          "id": "REQ-GUI",
+          "description": "It shall be possible to add a graphical interface without changing the part that holds the position and applies the moves",
+          "priority": "Medium",
+          "category": "evolution",
+          "safety_level": null,
+          "traces_to": []
+        }
+      ]
+    },
+    {
+      "category": "functional",
+      "requirements": [
+        {
+          "id": "REQ-START",
+          "description": "A game shall start with the pieces on the standard chess initial position",
+          "priority": "High",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-MOVE",
+          "description": "A player shall be able to move any piece from its cell to any other cell of the board, at any time",
+          "priority": "High",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-CAPTURE",
+          "description": "When a piece moves to an occupied cell, the previous occupant shall disappear from the board, whatever its color. A move shall have no other effect on the position",
+          "priority": "High",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-DISPLAY",
+          "description": "The current position shall be displayed at the start of the game and after each move",
+          "priority": "High",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-REJECT",
+          "description": "An input line that is empty or otherwise not in the move notation, whose source cell is empty, or whose source and destination are the same cell shall leave the position unchanged and be reported to the player, without displaying the board again",
+          "priority": "Medium",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-END",
+          "description": "The application shall terminate when its standard input ends",
+          "priority": "Medium",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "OA-PLAYER",
+      "name": "Player",
+      "layer": "Operational",
+      "component_type": "Actor",
+      "safety_level": null,
+      "asil": null,
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "functions": [],
+      "description": "Component in Operational layer"
+    },
+    {
+      "id": "OE-GAME",
+      "name": "Chess game",
+      "layer": "Operational",
+      "component_type": "System",
+      "safety_level": null,
+      "asil": null,
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "functions": [
+        "OAC-START",
+        "OAC-HOLD"
+      ],
+      "description": "Component in Operational layer"
+    },
+    {
+      "id": "OAC-MOVE",
+      "name": "Move a piece",
+      "layer": "Operational",
+      "component_type": "OperationalActivity",
+      "safety_level": null,
+      "asil": null,
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "functions": [],
+      "description": "Component in Operational layer"
+    },
+    {
+      "id": "SYS-GAME-UI",
+      "name": "Game UI",
+      "layer": "System",
+      "component_type": "System",
+      "safety_level": null,
+      "asil": null,
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "functions": [],
+      "description": "Component in System layer"
+    },
+    {
+      "id": "LC-PLAYER",
+      "name": "Player",
+      "layer": "Logical",
+      "component_type": "Logical",
+      "safety_level": null,
+      "asil": null,
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "functions": [
+        "Enter moves"
+      ],
+      "description": "Component in Logical layer"
+    },
+    {
+      "id": "LC-TEXT",
+      "name": "Text interface",
+      "layer": "Logical",
+      "component_type": "Logical",
+      "safety_level": null,
+      "asil": null,
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "functions": [
+        "Read an input",
+        "Draw the board",
+        "Report a refusal"
+      ],
+      "description": "Component in Logical layer"
+    },
+    {
+      "id": "LC-GAME",
+      "name": "Game",
+      "layer": "Logical",
+      "component_type": "Logical",
+      "safety_level": null,
+      "asil": null,
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "functions": [
+        "Provide the start position",
+        "Hold the position",
+        "Apply a move"
+      ],
+      "description": "Component in Logical layer"
+    },
+    {
+      "id": "PN-COMPUTER",
+      "name": "Computer",
+      "layer": "Physical",
+      "component_type": "Physical",
+      "safety_level": null,
+      "asil": null,
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "functions": [],
+      "description": "Component in Physical layer"
+    },
+    {
+      "id": "PN-TERMINAL",
+      "name": "Terminal",
+      "layer": "Physical",
+      "component_type": "Physical",
+      "safety_level": null,
+      "asil": null,
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "functions": [],
+      "description": "Component in Physical layer"
+    },
+    {
+      "id": "PN-PYTHON",
+      "name": "Python interpreter",
+      "layer": "Physical",
+      "component_type": "Physical",
+      "safety_level": null,
+      "asil": null,
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "functions": [],
+      "description": "Component in Physical layer"
+    },
+    {
+      "id": "PN-PLAYER",
+      "name": "Player",
+      "layer": "Physical",
+      "component_type": "Physical",
+      "safety_level": null,
+      "asil": null,
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "functions": [],
+      "description": "Component in Physical layer"
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "Input line",
+      "from": "SF-PLAY.input",
+      "to": "SF-READ.input",
+      "from_component": "SF-PLAY.input",
+      "to_component": "SF-READ.input"
+    },
+    {
+      "name": "Prompt",
+      "from": "SF-READ.prompt",
+      "to": "SF-PLAY.prompt",
+      "from_component": "SF-READ.prompt",
+      "to_component": "SF-PLAY.prompt"
+    },
+    {
+      "name": "Move",
+      "from": "SF-READ.move",
+      "to": "SF-APPLY.move",
+      "from_component": "SF-READ.move",
+      "to_component": "SF-APPLY.move"
+    },
+    {
+      "name": "Input refusal",
+      "from": "SF-READ.refusal",
+      "to": "SF-REPORT.refusal",
+      "from_component": "SF-READ.refusal",
+      "to_component": "SF-REPORT.refusal"
+    },
+    {
+      "name": "Move refusal",
+      "from": "SF-APPLY.refusal",
+      "to": "SF-REPORT.refusal",
+      "from_component": "SF-APPLY.refusal",
+      "to_component": "SF-REPORT.refusal"
+    },
+    {
+      "name": "Start position",
+      "from": "SF-START.position",
+      "to": "SF-HOLD.start position",
+      "from_component": "SF-START.position",
+      "to_component": "SF-HOLD.start position"
+    },
+    {
+      "name": "Position before the move",
+      "from": "SF-HOLD.position",
+      "to": "SF-APPLY.position",
+      "from_component": "SF-HOLD.position",
+      "to_component": "SF-APPLY.position"
+    },
+    {
+      "name": "Position after the move",
+      "from": "SF-APPLY.new position",
+      "to": "SF-HOLD.new position",
+      "from_component": "SF-APPLY.new position",
+      "to_component": "SF-HOLD.new position"
+    },
+    {
+      "name": "Position to show",
+      "from": "SF-HOLD.position",
+      "to": "SF-DRAW.position",
+      "from_component": "SF-HOLD.position",
+      "to_component": "SF-DRAW.position"
+    },
+    {
+      "name": "Board",
+      "from": "SF-DRAW.board",
+      "to": "SF-PLAY.board",
+      "from_component": "SF-DRAW.board",
+      "to_component": "SF-PLAY.board"
+    },
+    {
+      "name": "Refusal message",
+      "from": "SF-REPORT.message",
+      "to": "SF-PLAY.message",
+      "from_component": "SF-REPORT.message",
+      "to_component": "SF-PLAY.message"
+    },
+    {
+      "name": "Game access",
+      "from": "LC-GAME",
+      "to": "LC-TEXT",
+      "from_component": "Game",
+      "to_component": "Text interface"
+    },
+    {
+      "name": "Standard input",
+      "from": "LC-PLAYER.entry",
+      "to": "LC-TEXT.stdin",
+      "from_component": "LC-PLAYER.entry",
+      "to_component": "LC-TEXT.stdin"
+    },
+    {
+      "name": "Standard output",
+      "from": "LC-TEXT.stdout",
+      "to": "LC-PLAYER.screen",
+      "from_component": "LC-TEXT.stdout",
+      "to_component": "LC-PLAYER.screen"
+    },
+    {
+      "name": "Moves",
+      "from": "LC-TEXT.moves",
+      "to": "LC-GAME.moves",
+      "from_component": "LC-TEXT.moves",
+      "to_component": "LC-GAME.moves"
+    },
+    {
+      "name": "Positions",
+      "from": "LC-GAME.positions",
+      "to": "LC-TEXT.positions",
+      "from_component": "LC-GAME.positions",
+      "to_component": "LC-TEXT.positions"
+    },
+    {
+      "name": "Refusals",
+      "from": "LC-GAME.refusals",
+      "to": "LC-TEXT.refusals",
+      "from_component": "LC-GAME.refusals",
+      "to_component": "LC-TEXT.refusals"
+    },
+    {
+      "name": "Input line",
+      "from": "LF-PLAY.input",
+      "to": "LF-READ.input",
+      "from_component": "LF-PLAY.input",
+      "to_component": "LF-READ.input"
+    },
+    {
+      "name": "Prompt",
+      "from": "LF-READ.prompt",
+      "to": "LF-PLAY.prompt",
+      "from_component": "LF-READ.prompt",
+      "to_component": "LF-PLAY.prompt"
+    },
+    {
+      "name": "Move",
+      "from": "LF-READ.move",
+      "to": "LF-APPLY.move",
+      "from_component": "LF-READ.move",
+      "to_component": "LF-APPLY.move"
+    },
+    {
+      "name": "Input refusal",
+      "from": "LF-READ.refusal",
+      "to": "LF-REPORT.refusal",
+      "from_component": "LF-READ.refusal",
+      "to_component": "LF-REPORT.refusal"
+    },
+    {
+      "name": "Move refusal",
+      "from": "LF-APPLY.refusal",
+      "to": "LF-REPORT.refusal",
+      "from_component": "LF-APPLY.refusal",
+      "to_component": "LF-REPORT.refusal"
+    },
+    {
+      "name": "Start position",
+      "from": "LF-START.position",
+      "to": "LF-HOLD.start position",
+      "from_component": "LF-START.position",
+      "to_component": "LF-HOLD.start position"
+    },
+    {
+      "name": "Position before the move",
+      "from": "LF-HOLD.position",
+      "to": "LF-APPLY.position",
+      "from_component": "LF-HOLD.position",
+      "to_component": "LF-APPLY.position"
+    },
+    {
+      "name": "Position after the move",
+      "from": "LF-APPLY.new position",
+      "to": "LF-HOLD.new position",
+      "from_component": "LF-APPLY.new position",
+      "to_component": "LF-HOLD.new position"
+    },
+    {
+      "name": "Position to show",
+      "from": "LF-HOLD.position",
+      "to": "LF-DRAW.position",
+      "from_component": "LF-HOLD.position",
+      "to_component": "LF-DRAW.position"
+    },
+    {
+      "name": "Board",
+      "from": "LF-DRAW.board",
+      "to": "LF-PLAY.board",
+      "from_component": "LF-DRAW.board",
+      "to_component": "LF-PLAY.board"
+    },
+    {
+      "name": "Refusal message",
+      "from": "LF-REPORT.message",
+      "to": "LF-PLAY.message",
+      "from_component": "LF-REPORT.message",
+      "to_component": "LF-PLAY.message"
+    },
+    {
+      "name": "Standard input",
+      "from": "PB-PLAYER.entry",
+      "to": "PB-TEXT.stdin",
+      "from_component": "PB-PLAYER.entry",
+      "to_component": "PB-TEXT.stdin"
+    },
+    {
+      "name": "Standard output",
+      "from": "PB-TEXT.stdout",
+      "to": "PB-PLAYER.screen",
+      "from_component": "PB-TEXT.stdout",
+      "to_component": "PB-PLAYER.screen"
+    },
+    {
+      "name": "Move call",
+      "from": "PB-TEXT.move",
+      "to": "PB-GAME.move",
+      "from_component": "PB-TEXT.move",
+      "to_component": "PB-GAME.move"
+    },
+    {
+      "name": "Position read",
+      "from": "PB-GAME.position",
+      "to": "PB-TEXT.position",
+      "from_component": "PB-GAME.position",
+      "to_component": "PB-TEXT.position"
+    },
+    {
+      "name": "Refusal raised",
+      "from": "PB-GAME.refusal",
+      "to": "PB-TEXT.refusal",
+      "from_component": "PB-GAME.refusal",
+      "to_component": "PB-TEXT.refusal"
+    },
+    {
+      "name": "Input line",
+      "from": "PF-PLAY.input",
+      "to": "PF-READ.input",
+      "from_component": "PF-PLAY.input",
+      "to_component": "PF-READ.input"
+    },
+    {
+      "name": "Prompt",
+      "from": "PF-READ.prompt",
+      "to": "PF-PLAY.prompt",
+      "from_component": "PF-READ.prompt",
+      "to_component": "PF-PLAY.prompt"
+    },
+    {
+      "name": "Move",
+      "from": "PF-READ.move",
+      "to": "PF-APPLY.move",
+      "from_component": "PF-READ.move",
+      "to_component": "PF-APPLY.move"
+    },
+    {
+      "name": "Move refusal",
+      "from": "PF-APPLY.refusal",
+      "to": "PF-REPORT.refusal",
+      "from_component": "PF-APPLY.refusal",
+      "to_component": "PF-REPORT.refusal"
+    },
+    {
+      "name": "Position to show",
+      "from": "PF-HOLD.position",
+      "to": "PF-DRAW.position",
+      "from_component": "PF-HOLD.position",
+      "to_component": "PF-DRAW.position"
+    },
+    {
+      "name": "Board",
+      "from": "PF-DRAW.board",
+      "to": "PF-PLAY.board",
+      "from_component": "PF-DRAW.board",
+      "to_component": "PF-PLAY.board"
+    },
+    {
+      "name": "Refusal message",
+      "from": "PF-REPORT.message",
+      "to": "PF-PLAY.message",
+      "from_component": "PF-REPORT.message",
+      "to_component": "PF-PLAY.message"
+    }
+  ],
+  "functions": [
+    {
+      "id": "OAC-START",
+      "name": "Provide the start position",
+      "inputs": [],
+      "outputs": [],
+      "component": "Game"
+    },
+    {
+      "id": "OAC-HOLD",
+      "name": "Hold the position",
+      "inputs": [],
+      "outputs": [],
+      "component": "Game"
+    },
+    {
+      "id": "LF-PLAY",
+      "name": "Enter moves",
+      "inputs": [
+        "board",
+        "message",
+        "prompt"
+      ],
+      "outputs": [
+        "input"
+      ],
+      "component": "Player"
+    },
+    {
+      "id": "LF-READ",
+      "name": "Read an input",
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "prompt",
+        "move",
+        "refusal"
+      ],
+      "component": "Text interface"
+    },
+    {
+      "id": "LF-DRAW",
+      "name": "Draw the board",
+      "inputs": [
+        "position"
+      ],
+      "outputs": [
+        "board"
+      ],
+      "component": "Text interface"
+    },
+    {
+      "id": "LF-REPORT",
+      "name": "Report a refusal",
+      "inputs": [
+        "refusal"
+      ],
+      "outputs": [
+        "message"
+      ],
+      "component": "Text interface"
+    },
+    {
+      "id": "LF-START",
+      "name": "Provide the start position",
+      "inputs": [],
+      "outputs": [
+        "position"
+      ],
+      "component": "Game"
+    },
+    {
+      "id": "LF-HOLD",
+      "name": "Hold the position",
+      "inputs": [
+        "start position",
+        "new position"
+      ],
+      "outputs": [
+        "position"
+      ],
+      "component": "Game"
+    },
+    {
+      "id": "LF-APPLY",
+      "name": "Apply a move",
+      "inputs": [
+        "move",
+        "position"
+      ],
+      "outputs": [
+        "new position",
+        "refusal"
+      ],
+      "component": "Game"
+    },
+    {
+      "id": "PF-READ",
+      "name": "Read an input",
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "prompt",
+        "move"
+      ],
+      "component": "Text interface"
+    },
+    {
+      "id": "PF-DRAW",
+      "name": "Draw the board",
+      "inputs": [
+        "position"
+      ],
+      "outputs": [
+        "board"
+      ],
+      "component": "Text interface"
+    },
+    {
+      "id": "PF-REPORT",
+      "name": "Report a refusal",
+      "inputs": [
+        "refusal"
+      ],
+      "outputs": [
+        "message"
+      ],
+      "component": "Text interface"
+    },
+    {
+      "id": "PF-START",
+      "name": "Provide the start position",
+      "inputs": [],
+      "outputs": [],
+      "component": "Game"
+    },
+    {
+      "id": "PF-HOLD",
+      "name": "Hold the position",
+      "inputs": [],
+      "outputs": [
+        "position"
+      ],
+      "component": "Game"
+    },
+    {
+      "id": "PF-APPLY",
+      "name": "Apply a move",
+      "inputs": [
+        "move"
+      ],
+      "outputs": [
+        "refusal"
+      ],
+      "component": "Game"
+    },
+    {
+      "id": "PF-PLAY",
+      "name": "Enter moves",
+      "inputs": [
+        "board",
+        "message",
+        "prompt"
+      ],
+      "outputs": [
+        "input"
+      ],
+      "component": "Player"
+    }
+  ],
+  "traces": [
+    {
+      "from": "OC-PLAY",
+      "to": "REQ-START",
+      "from_name": "Play a game of chess",
+      "to_name": "REQ-START",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-PLAY",
+      "to": "REQ-STDIO",
+      "from_name": "Play a game of chess",
+      "to_name": "REQ-STDIO",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-PLAY",
+      "to": "REQ-END",
+      "from_name": "Play a game of chess",
+      "to_name": "REQ-END",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-PLAY",
+      "to": "REQ-GUI",
+      "from_name": "Play a game of chess",
+      "to_name": "REQ-GUI",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-TURN",
+      "to": "REQ-MOVE",
+      "from_name": "Play a turn",
+      "to_name": "REQ-MOVE",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-TURN",
+      "to": "REQ-CAPTURE",
+      "from_name": "Play a turn",
+      "to_name": "REQ-CAPTURE",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-TURN",
+      "to": "REQ-NOTATION",
+      "from_name": "Play a turn",
+      "to_name": "REQ-NOTATION",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-TURN",
+      "to": "REQ-PROMPT",
+      "from_name": "Play a turn",
+      "to_name": "REQ-PROMPT",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-TURN",
+      "to": "REQ-DISPLAY",
+      "from_name": "Play a turn",
+      "to_name": "REQ-DISPLAY",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-TURN",
+      "to": "REQ-BOARD",
+      "from_name": "Play a turn",
+      "to_name": "REQ-BOARD",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-TURN",
+      "to": "REQ-COORDINATES",
+      "from_name": "Play a turn",
+      "to_name": "REQ-COORDINATES",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-TURN",
+      "to": "REQ-PIECES",
+      "from_name": "Play a turn",
+      "to_name": "REQ-PIECES",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "OC-TURN",
+      "to": "REQ-REJECT",
+      "from_name": "Play a turn",
+      "to_name": "REQ-REJECT",
+      "trace_type": "elicits",
+      "rationale": null
+    },
+    {
+      "from": "SA-PLAYER",
+      "to": "OA-PLAYER",
+      "from_name": "Player",
+      "to_name": "Player",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "SYS-GAME-UI",
+      "to": "OE-GAME",
+      "from_name": "Game UI",
+      "to_name": "Chess game",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "SF-PLAY",
+      "to": "OAC-MOVE",
+      "from_name": "Enter moves",
+      "to_name": "Move a piece",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "SF-READ",
+      "to": "OAC-MOVE",
+      "from_name": "Read an input",
+      "to_name": "Move a piece",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "SF-APPLY",
+      "to": "OAC-MOVE",
+      "from_name": "Apply a move",
+      "to_name": "Move a piece",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "SF-START",
+      "to": "OAC-START",
+      "from_name": "Provide the start position",
+      "to_name": "Provide the start position",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "SF-HOLD",
+      "to": "OAC-HOLD",
+      "from_name": "Hold the position",
+      "to_name": "Hold the position",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "SF-DRAW",
+      "to": "OAC-HOLD",
+      "from_name": "Draw the board",
+      "to_name": "Hold the position",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "SF-START",
+      "to": "REQ-START",
+      "from_name": "Provide the start position",
+      "to_name": "REQ-START",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-APPLY",
+      "to": "REQ-MOVE",
+      "from_name": "Apply a move",
+      "to_name": "REQ-MOVE",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-APPLY",
+      "to": "REQ-CAPTURE",
+      "from_name": "Apply a move",
+      "to_name": "REQ-CAPTURE",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SYS-GAME-UI",
+      "to": "REQ-STDIO",
+      "from_name": "Game UI",
+      "to_name": "REQ-STDIO",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-READ",
+      "to": "REQ-NOTATION",
+      "from_name": "Read an input",
+      "to_name": "REQ-NOTATION",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-READ",
+      "to": "REQ-PROMPT",
+      "from_name": "Read an input",
+      "to_name": "REQ-PROMPT",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-DRAW",
+      "to": "REQ-DISPLAY",
+      "from_name": "Draw the board",
+      "to_name": "REQ-DISPLAY",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-DRAW",
+      "to": "REQ-BOARD",
+      "from_name": "Draw the board",
+      "to_name": "REQ-BOARD",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-DRAW",
+      "to": "REQ-COORDINATES",
+      "from_name": "Draw the board",
+      "to_name": "REQ-COORDINATES",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-DRAW",
+      "to": "REQ-PIECES",
+      "from_name": "Draw the board",
+      "to_name": "REQ-PIECES",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-READ",
+      "to": "REQ-REJECT",
+      "from_name": "Read an input",
+      "to_name": "REQ-REJECT",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-APPLY",
+      "to": "REQ-REJECT",
+      "from_name": "Apply a move",
+      "to_name": "REQ-REJECT",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-REPORT",
+      "to": "REQ-REJECT",
+      "from_name": "Report a refusal",
+      "to_name": "REQ-REJECT",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SF-READ",
+      "to": "REQ-END",
+      "from_name": "Read an input",
+      "to_name": "REQ-END",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "SYS-GAME-UI",
+      "to": "REQ-GUI",
+      "from_name": "Game UI",
+      "to_name": "REQ-GUI",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "CE-STDIN",
+      "to": "FE-INPUT",
+      "from_name": "Standard input",
+      "to_name": "Input line",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "CE-STDOUT",
+      "to": "FE-PROMPT",
+      "from_name": "Standard output",
+      "to_name": "Prompt",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "CE-STDOUT",
+      "to": "FE-BOARD",
+      "from_name": "Standard output",
+      "to_name": "Board",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "CE-STDOUT",
+      "to": "FE-MESSAGE",
+      "from_name": "Standard output",
+      "to_name": "Refusal message",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "LC-PLAYER",
+      "to": "SA-PLAYER",
+      "from_name": "Player",
+      "to_name": "Player",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "LC-TEXT",
+      "to": "SYS-GAME-UI",
+      "from_name": "Text interface",
+      "to_name": "Game UI",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "LC-GAME",
+      "to": "SYS-GAME-UI",
+      "from_name": "Game",
+      "to_name": "Game UI",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "LCE-STDIN",
+      "to": "CE-STDIN",
+      "from_name": "Standard input",
+      "to_name": "Standard input",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "LCE-STDOUT",
+      "to": "CE-STDOUT",
+      "from_name": "Standard output",
+      "to_name": "Standard output",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "LCE-STDIN",
+      "to": "LFE-INPUT",
+      "from_name": "Standard input",
+      "to_name": "Input line",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "LCE-STDOUT",
+      "to": "LFE-PROMPT",
+      "from_name": "Standard output",
+      "to_name": "Prompt",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "LCE-STDOUT",
+      "to": "LFE-BOARD",
+      "from_name": "Standard output",
+      "to_name": "Board",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "LCE-STDOUT",
+      "to": "LFE-MESSAGE",
+      "from_name": "Standard output",
+      "to_name": "Refusal message",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "LCE-MOVES",
+      "to": "LFE-MOVE",
+      "from_name": "Moves",
+      "to_name": "Move",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "LCE-POSITIONS",
+      "to": "LFE-SHOWN",
+      "from_name": "Positions",
+      "to_name": "Position to show",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "LCE-REFUSALS",
+      "to": "LFE-BAD-MOVE",
+      "from_name": "Refusals",
+      "to_name": "Move refusal",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "LC-TEXT",
+      "to": "REQ-STDIO",
+      "from_name": "Text interface",
+      "to_name": "REQ-STDIO",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "LC-GAME",
+      "to": "REQ-GUI",
+      "from_name": "Game",
+      "to_name": "REQ-GUI",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "PP-STDIO",
+      "to": "PCE-STDIN",
+      "from_name": "Player to program",
+      "to_name": "Standard input",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "PP-STDIO",
+      "to": "PCE-STDOUT",
+      "from_name": "Player to program",
+      "to_name": "Standard output",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "PCE-STDIN",
+      "to": "PFE-INPUT",
+      "from_name": "Standard input",
+      "to_name": "Input line",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "PCE-STDOUT",
+      "to": "PFE-PROMPT",
+      "from_name": "Standard output",
+      "to_name": "Prompt",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "PCE-STDOUT",
+      "to": "PFE-BOARD",
+      "from_name": "Standard output",
+      "to_name": "Board",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "PCE-STDOUT",
+      "to": "PFE-MESSAGE",
+      "from_name": "Standard output",
+      "to_name": "Refusal message",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "PCE-MOVE",
+      "to": "PFE-MOVE",
+      "from_name": "Move call",
+      "to_name": "Move",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "PCE-POSITION",
+      "to": "PFE-SHOWN",
+      "from_name": "Position read",
+      "to_name": "Position to show",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "PCE-REFUSAL",
+      "to": "PFE-BAD-MOVE",
+      "from_name": "Refusal raised",
+      "to_name": "Move refusal",
+      "trace_type": "allocates",
+      "rationale": null
+    },
+    {
+      "from": "PCE-STDIN",
+      "to": "LCE-STDIN",
+      "from_name": "Standard input",
+      "to_name": "Standard input",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "PCE-STDOUT",
+      "to": "LCE-STDOUT",
+      "from_name": "Standard output",
+      "to_name": "Standard output",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "PCE-MOVE",
+      "to": "LCE-MOVES",
+      "from_name": "Move call",
+      "to_name": "Moves",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "PCE-POSITION",
+      "to": "LCE-POSITIONS",
+      "from_name": "Position read",
+      "to_name": "Positions",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "PCE-REFUSAL",
+      "to": "LCE-REFUSALS",
+      "from_name": "Refusal raised",
+      "to_name": "Refusals",
+      "trace_type": "realizes",
+      "rationale": null
+    },
+    {
+      "from": "PB-TEXT",
+      "to": "REQ-STDIO",
+      "from_name": "game_ui.text",
+      "to_name": "REQ-STDIO",
+      "trace_type": "satisfies",
+      "rationale": null
+    },
+    {
+      "from": "PB-GAME",
+      "to": "REQ-GUI",
+      "from_name": "game_ui.game",
+      "to_name": "REQ-GUI",
+      "trace_type": "satisfies",
+      "rationale": null
+    }
+  ],
+  "missions": [],
+  "capabilities": [
+    {
+      "id": "OC-PLAY",
+      "name": "Play a game of chess",
+      "kind": "Operational",
+      "mission": null,
+      "realizes": null,
+      "involves": [
+        "Player",
+        "Chess game",
+        "Provide the start position",
+        "Hold the position",
+        "Move a piece"
+      ]
+    },
+    {
+      "id": "OC-TURN",
+      "name": "Play a turn",
+      "kind": "Operational",
+      "mission": null,
+      "realizes": null,
+      "involves": [
+        "Player",
+        "Chess game",
+        "One turn",
+        "Move a piece",
+        "Hold the position"
+      ]
+    },
+    {
+      "id": "CAP-TURN",
+      "name": "Let a player move a piece",
+      "kind": "System",
+      "mission": null,
+      "realizes": "Play a turn",
+      "involves": [
+        "Player",
+        "Game UI",
+        "Enter moves",
+        "Read an input",
+        "Apply a move",
+        "Hold the position",
+        "Draw the board",
+        "Report a refusal",
+        "Move a piece",
+        "Refuse a malformed input",
+        "Refuse an impossible move"
+      ]
+    },
+    {
+      "id": "CAP-PLAY",
+      "name": "Let players play a game",
+      "kind": "System",
+      "mission": null,
+      "realizes": "Play a game of chess",
+      "involves": [
+        "Player",
+        "Game UI",
+        "Provide the start position",
+        "Hold the position",
+        "Draw the board",
+        "Enter moves",
+        "Read an input",
+        "Start a game"
+      ]
+    },
+    {
+      "id": "CR-TURN",
+      "name": "Take a move and show its outcome",
+      "kind": "Realization",
+      "mission": null,
+      "realizes": "Let a player move a piece",
+      "involves": [
+        "Player",
+        "Text interface",
+        "Game"
+      ]
+    },
+    {
+      "id": "CR-PLAY",
+      "name": "Run a game",
+      "kind": "Realization",
+      "mission": null,
+      "realizes": "Let players play a game",
+      "involves": [
+        "Player",
+        "Text interface",
+        "Game"
+      ]
+    }
+  ],
+  "functional_chains": [
+    {
+      "id": "FC-START",
+      "name": "Start a game",
+      "kind": "Functional Chain",
+      "involves": [
+        "Provide the start position",
+        "Start position",
+        "Hold the position",
+        "Position to show",
+        "Draw the board",
+        "Board",
+        "Enter moves"
+      ]
+    },
+    {
+      "id": "FC-TURN",
+      "name": "Move a piece",
+      "kind": "Functional Chain",
+      "involves": [
+        "Enter moves",
+        "Input line",
+        "Read an input",
+        "Move",
+        "Apply a move",
+        "Position after the move",
+        "Hold the position",
+        "Position to show",
+        "Draw the board"
+      ]
+    },
+    {
+      "id": "FC-BAD-INPUT",
+      "name": "Refuse a malformed input",
+      "kind": "Functional Chain",
+      "involves": [
+        "Enter moves",
+        "Input line",
+        "Read an input",
+        "Input refusal",
+        "Report a refusal"
+      ]
+    },
+    {
+      "id": "FC-BAD-MOVE",
+      "name": "Refuse an impossible move",
+      "kind": "Functional Chain",
+      "involves": [
+        "Enter moves",
+        "Input line",
+        "Read an input",
+        "Move",
+        "Apply a move",
+        "Move refusal",
+        "Report a refusal"
+      ]
+    },
+    {
+      "id": "OP-TURN",
+      "name": "One turn",
+      "kind": "Operational Process",
+      "involves": [
+        "Move a piece",
+        "Piece displacement",
+        "Hold the position"
+      ]
+    }
+  ],
+  "state_machines": [],
+  "scenario_details": [
+    {
+      "name": "A move, then a refusal",
+      "participants": [
+        "Player",
+        "Text interface",
+        "Game"
+      ],
+      "messages": [
+        {
+          "from": "Text interface",
+          "to": "Player",
+          "label": "prompt"
+        },
+        {
+          "from": "Player",
+          "to": "Text interface",
+          "label": "e2e4"
+        },
+        {
+          "from": "Text interface",
+          "to": "Game",
+          "label": "move from e2 to e4"
+        },
+        {
+          "from": "Game",
+          "to": "Text interface",
+          "label": "new position"
+        },
+        {
+          "from": "Text interface",
+          "to": "Player",
+          "label": "board"
+        },
+        {
+          "from": "Text interface",
+          "to": "Player",
+          "label": "prompt again"
+        },
+        {
+          "from": "Player",
+          "to": "Text interface",
+          "label": "e2e4 again"
+        },
+        {
+          "from": "Text interface",
+          "to": "Game",
+          "label": "move from the now empty e2"
+        },
+        {
+          "from": "Game",
+          "to": "Text interface",
+          "label": "refusal: e2 is empty"
+        },
+        {
+          "from": "Text interface",
+          "to": "Player",
+          "label": "message"
+        }
+      ]
+    }
+  ],
+  "data_model": {
+    "classes": [
+      {
+        "name": "CellPosition",
+        "fields": [
+          "column: int",
+          "row: int"
+        ]
+      },
+      {
+        "name": "Piece",
+        "fields": [
+          "type: PieceType",
+          "color: Color"
+        ]
+      },
+      {
+        "name": "MoveRefused",
+        "fields": [
+          "reason: RefusalReason"
+        ]
+      }
+    ],
+    "enumerations": [
+      {
+        "name": "Color",
+        "values": [
+          "WHITE",
+          "BLACK"
+        ]
+      },
+      {
+        "name": "PieceType",
+        "values": [
+          "KING",
+          "QUEEN",
+          "ROOK",
+          "BISHOP",
+          "KNIGHT",
+          "PAWN"
+        ]
+      },
+      {
+        "name": "RefusalReason",
+        "values": [
+          "OUT_OF_BOARD",
+          "SAME_CELL",
+          "EMPTY_SOURCE"
+        ]
+      }
+    ],
+    "data_types": [],
+    "exchange_items": [
+      {
+        "name": "Game()",
+        "mechanism": "OPERATION",
+        "elements": []
+      },
+      {
+        "name": "Game.piece_at(position: CellPosition) -> Piece | None",
+        "mechanism": "OPERATION",
+        "elements": [
+          "CellPosition",
+          "Piece"
+        ]
+      },
+      {
+        "name": "Game.move(source: CellPosition, destination: CellPosition) -> None",
+        "mechanism": "OPERATION",
+        "elements": [
+          "CellPosition",
+          "MoveRefused"
+        ]
+      },
+      {
+        "name": "Board text",
+        "mechanism": "FLOW",
+        "elements": []
+      },
+      {
+        "name": "Refusal text",
+        "mechanism": "FLOW",
+        "elements": []
+      }
+    ]
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "OA-PLAYER",
+        "label": "Player",
+        "layer": "Operational",
+        "stereotype": "<<component>>",
+        "interfaces_in": [],
+        "interfaces_out": [],
+        "functions": [],
+        "deployed": [],
+        "width": 220,
+        "height": 180
+      },
+      {
+        "id": "OE-GAME",
+        "label": "Chess game",
+        "layer": "Operational",
+        "stereotype": "<<component>>",
+        "interfaces_in": [],
+        "interfaces_out": [],
+        "functions": [
+          "OAC-START",
+          "OAC-HOLD"
+        ],
+        "deployed": [],
+        "width": 220,
+        "height": 180
+      },
+      {
+        "id": "OAC-MOVE",
+        "label": "Move a piece",
+        "layer": "Operational",
+        "stereotype": "<<component>>",
+        "interfaces_in": [],
+        "interfaces_out": [],
+        "functions": [],
+        "deployed": [],
+        "width": 220,
+        "height": 180
+      },
+      {
+        "id": "SYS-GAME-UI",
+        "label": "Game UI",
+        "layer": "System",
+        "stereotype": "<<component>>",
+        "interfaces_in": [],
+        "interfaces_out": [],
+        "functions": [],
+        "deployed": [],
+        "width": 220,
+        "height": 180
+      },
+      {
+        "id": "LC-PLAYER",
+        "label": "Player",
+        "layer": "Logical",
+        "stereotype": "<<component>>",
+        "interfaces_in": [],
+        "interfaces_out": [],
+        "functions": [
+          "Enter moves"
+        ],
+        "deployed": [],
+        "width": 220,
+        "height": 180
+      },
+      {
+        "id": "LC-TEXT",
+        "label": "Text interface",
+        "layer": "Logical",
+        "stereotype": "<<component>>",
+        "interfaces_in": [],
+        "interfaces_out": [],
+        "functions": [
+          "Read an input",
+          "Draw the board",
+          "Report a refusal"
+        ],
+        "deployed": [],
+        "width": 220,
+        "height": 180
+      },
+      {
+        "id": "LC-GAME",
+        "label": "Game",
+        "layer": "Logical",
+        "stereotype": "<<component>>",
+        "interfaces_in": [],
+        "interfaces_out": [],
+        "functions": [
+          "Provide the start position",
+          "Hold the position",
+          "Apply a move"
+        ],
+        "deployed": [],
+        "width": 220,
+        "height": 180
+      },
+      {
+        "id": "PN-COMPUTER",
+        "label": "Computer",
+        "layer": "Physical",
+        "stereotype": "<<component>>",
+        "interfaces_in": [],
+        "interfaces_out": [],
+        "functions": [],
+        "deployed": [],
+        "width": 220,
+        "height": 180
+      },
+      {
+        "id": "PN-TERMINAL",
+        "label": "Terminal",
+        "layer": "Physical",
+        "stereotype": "<<component>>",
+        "interfaces_in": [],
+        "interfaces_out": [],
+        "functions": [],
+        "deployed": [],
+        "width": 220,
+        "height": 180
+      },
+      {
+        "id": "PN-PYTHON",
+        "label": "Python interpreter",
+        "layer": "Physical",
+        "stereotype": "<<component>>",
+        "interfaces_in": [],
+        "interfaces_out": [],
+        "functions": [],
+        "deployed": [],
+        "width": 220,
+        "height": 180
+      },
+      {
+        "id": "PN-PLAYER",
+        "label": "Player",
+        "layer": "Physical",
+        "stereotype": "<<component>>",
+        "interfaces_in": [],
+        "interfaces_out": [],
+        "functions": [],
+        "deployed": [],
+        "width": 220,
+        "height": 180
+      }
+    ],
+    "edges": [
+      {
+        "source": "LC-GAME",
+        "target": "LC-TEXT",
+        "label": "Game access"
+      },
+      {
+        "source": "LC-PLAYER",
+        "target": "LC-TEXT",
+        "label": "Standard input"
+      },
+      {
+        "source": "LC-TEXT",
+        "target": "LC-PLAYER",
+        "label": "Standard output"
+      },
+      {
+        "source": "LC-TEXT",
+        "target": "LC-GAME",
+        "label": "Moves"
+      },
+      {
+        "source": "LC-GAME",
+        "target": "LC-TEXT",
+        "label": "Positions"
+      },
+      {
+        "source": "LC-GAME",
+        "target": "LC-TEXT",
+        "label": "Refusals"
+      }
+    ],
+    "layers": [
+      {
+        "name": "Logical",
+        "color": "#E3F2FD",
+        "description": "Logical Architecture Layer"
+      },
+      {
+        "name": "Operational",
+        "color": "#EFEBE9",
+        "description": "Architecture Layer"
+      },
+      {
+        "name": "Physical",
+        "color": "#FCE4EC",
+        "description": "Physical Hardware Layer"
+      },
+      {
+        "name": "System",
+        "color": "#EFEBE9",
+        "description": "Architecture Layer"
+      }
+    ]
+  }
+}
