@@ -284,21 +284,21 @@ trace "SF-APPLY" realizes "OAC-MOVE" {}
 trace "SF-START" realizes "OAC-START" {}
 trace "SF-HOLD" realizes "OAC-HOLD" {}
 trace "SF-DRAW" realizes "OAC-HOLD" {}
-trace "SF-START" satisfies "REQ-START" {}
-trace "SF-APPLY" satisfies "REQ-MOVE" {}
-trace "SF-APPLY" satisfies "REQ-CAPTURE" {}
-trace "SYS-GAME-UI" satisfies "REQ-STDIO" {}
-trace "SF-READ" satisfies "REQ-NOTATION" {}
-trace "SF-READ" satisfies "REQ-PROMPT" {}
-trace "SF-DRAW" satisfies "REQ-DISPLAY" {}
-trace "SF-DRAW" satisfies "REQ-BOARD" {}
-trace "SF-DRAW" satisfies "REQ-COORDINATES" {}
-trace "SF-DRAW" satisfies "REQ-PIECES" {}
-trace "SF-READ" satisfies "REQ-REJECT" {}
-trace "SF-APPLY" satisfies "REQ-REJECT" {}
-trace "SF-REPORT" satisfies "REQ-REJECT" {}
-trace "SF-READ" satisfies "REQ-END" {}
-trace "SYS-GAME-UI" satisfies "REQ-GUI" {}
+trace "SF-START" satisfies "REQ-START" { relation: "satisfies" }
+trace "SF-APPLY" satisfies "REQ-MOVE" { relation: "satisfies" }
+trace "SF-APPLY" satisfies "REQ-CAPTURE" { relation: "satisfies" }
+trace "SYS-GAME-UI" satisfies "REQ-STDIO" { relation: "satisfies" }
+trace "SF-READ" satisfies "REQ-NOTATION" { relation: "satisfies" }
+trace "SF-READ" satisfies "REQ-PROMPT" { relation: "satisfies" }
+trace "SF-DRAW" satisfies "REQ-DISPLAY" { relation: "satisfies" }
+trace "SF-DRAW" satisfies "REQ-BOARD" { relation: "satisfies" }
+trace "SF-DRAW" satisfies "REQ-COORDINATES" { relation: "satisfies" }
+trace "SF-DRAW" satisfies "REQ-PIECES" { relation: "satisfies" }
+trace "SF-READ" satisfies "REQ-REJECT" { relation: "satisfies" }
+trace "SF-APPLY" satisfies "REQ-REJECT" { relation: "satisfies" }
+trace "SF-REPORT" satisfies "REQ-REJECT" { relation: "satisfies" }
+trace "SF-READ" satisfies "REQ-END" { relation: "satisfies" }
+trace "SYS-GAME-UI" satisfies "REQ-GUI" { relation: "satisfies" }
 trace "CE-STDIN" allocates "FE-INPUT" {}
 trace "CE-STDOUT" allocates "FE-PROMPT" {}
 trace "CE-STDOUT" allocates "FE-BOARD" {}
@@ -442,6 +442,7 @@ scenario "A move, then a refusal" {
     message "LC-TEXT" -> "LC-GAME" "move from the now empty e2" { exchange: "LCE-MOVES" }
     message "LC-GAME" -> "LC-TEXT" "refusal: e2 is empty" { exchange: "LCE-REFUSALS" }
     message "LC-TEXT" -> "LC-PLAYER" "message" { exchange: "LCE-STDOUT" }
+    kind: "DATA_FLOW"
 }
 trace "LC-PLAYER" realizes "SA-PLAYER" {}
 trace "LC-TEXT" realizes "SYS-GAME-UI" {}
@@ -455,8 +456,8 @@ trace "LCE-STDOUT" allocates "LFE-MESSAGE" {}
 trace "LCE-MOVES" allocates "LFE-MOVE" {}
 trace "LCE-POSITIONS" allocates "LFE-SHOWN" {}
 trace "LCE-REFUSALS" allocates "LFE-BAD-MOVE" {}
-trace "LC-TEXT" satisfies "REQ-STDIO" {}
-trace "LC-GAME" satisfies "REQ-GUI" {}
+trace "LC-TEXT" satisfies "REQ-STDIO" { relation: "satisfies" }
+trace "LC-GAME" satisfies "REQ-GUI" { relation: "satisfies" }
 
 physical_architecture "Python program in a terminal" {
     node "Computer" {
@@ -584,8 +585,8 @@ trace "PCE-STDOUT" realizes "LCE-STDOUT" {}
 trace "PCE-MOVE" realizes "LCE-MOVES" {}
 trace "PCE-POSITION" realizes "LCE-POSITIONS" {}
 trace "PCE-REFUSAL" realizes "LCE-REFUSALS" {}
-trace "PB-TEXT" satisfies "REQ-STDIO" {}
-trace "PB-GAME" satisfies "REQ-GUI" {}
+trace "PB-TEXT" satisfies "REQ-STDIO" { relation: "satisfies" }
+trace "PB-GAME" satisfies "REQ-GUI" { relation: "satisfies" }
 
 enumeration "Color" {
     id: "EN-COLOR"
