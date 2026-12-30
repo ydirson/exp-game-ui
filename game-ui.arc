@@ -619,6 +619,11 @@ class "Piece" {
     color: "Color"
 }
 
+class "Game" {
+    id: "CL-GAME"
+    description: "A game being played, which holds the position without exposing it as a field. Its operations are EI-GAME, EI-PIECE-AT and EI-MOVE. A class of game_ui.game"
+}
+
 class "MoveRefused" {
     id: "CL-MOVE-REFUSED"
     description: "The exception raised when the game refuses a move. An Exception of game_ui.game, without any text for the player"
@@ -629,6 +634,7 @@ exchange_item "Game()" {
     id: "EI-GAME"
     description: "Operation of the Game access interface (IF-GAME): start a game, with the standard chess initial position"
     mechanism: "OPERATION"
+    elements: ["CL-GAME"]
 }
 
 exchange_item "Game.piece_at(position: CellPosition) -> Piece | None" {
