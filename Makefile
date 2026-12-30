@@ -2,15 +2,20 @@
 #
 #   make            exports and HTML site
 #   make check      all checks (arclang lint, SysML v2, Capella)
+#   make check-capella-app
+#                   optional, not part of `make check` nor of CI: validation by
+#                   Capella itself, failing on errors but not on warnings
 #
 # CAPELLAMBSE_PYTHON: the interpreter py-capellambse is installed for.
+# CAPELLA: where Capella is installed, with the Requirements Viewpoint add-on.
 
 MODEL := game-ui
 BUILD := build
 SITE := $(BUILD)/site
 CAPELLAMBSE_PYTHON ?= python3
+CAPELLA ?= $(HOME)/capella
 
-.PHONY: all export site check check-arclang check-sysml check-capella clean
+.PHONY: all export site check check-arclang check-sysml check-capella check-capella-app clean
 
 all: site
 
@@ -34,6 +39,9 @@ check-sysml: export
 
 check-capella: export
 	$(CAPELLAMBSE_PYTHON) checks/validate-capella $(BUILD)/capella
+
+check-capella-app: export
+	checks/validate-capella-app $(CAPELLA) $(BUILD)/capella
 
 clean:
 	rm -rf $(BUILD)

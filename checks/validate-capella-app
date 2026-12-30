@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Validate a Capella model with Capella itself.
+
+Usage: validate-capella-app CAPELLA_DIR [MODEL_DIR]   (default: current directory)
+
+CAPELLA_DIR is a Capella installation, with the Requirements Viewpoint add-on
+when the model has requirements.  Prints the errors, and how many warnings
+there were for each rule; exits non-zero if there was any error, or if the
+validation could not run.
+
+Capella runs on a copy of the model, with a configuration and a workspace of
+its own: neither the model nor the installation is written to, and Capella may
+be running meanwhile.  xvfb-run is used when available, to show no window.
+"""
+
+import collections
+import html
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+TIMEOUT = 300  # seconds
+PROJECT = """<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription><name>model</name></projectDescription>
+"""
+
+
+def private_installation(capella, copy):
+    """Link to the installation, but for the configuration Capella writes to."""
+    copy.mkdir()
+    for entry in capella.iterdir():
+        if entry.name not in ("capella", "configuration", "workspace", "p2", "plugins"):
+            (copy / entry.name).symlink_to(entry)
+    # Capella takes for its installation the one its launcher is really in.
+    (copy / "plugins").mkdir()
+    for entry in (capella / "plugins").iterdir():
+        if entry.name.startswith("org.eclipse.equinox.launcher_"):
+            shutil.copy2(entry, copy / "plugins")
+        else:
+            (copy / "plugins" / entry.name).symlink_to(entry)
+    shutil.copy2(capella / "capella", copy)  # it looks for the rest beside itself
+    (copy / "configuration").mkdir()
+    for entry in (capella / "configuration").iterdir():
+        if entry.is_file():
+            shutil.copy2(entry, copy / "configuration")
+    bundles = "org.eclipse.equinox.simpleconfigurator"
+    shutil.copytree(capella / "configuration" / bundles, copy / "configuration" / bundles)
+
+
+def validate(capella, model, tmp):
+    """Return the results as (message, level, rule...) rows."""
+    private_installation(capella, tmp / "capella")
+    project = tmp / "model"
+    project.mkdir()
+    for entry in model.glob("*.*"):
+        if entry.suffix in (".aird", ".afm", ".capella"):
+            shutil.copy2(entry, project)
+    (project / ".project").write_text(PROJECT, encoding="utf-8")
+    (aird,) = project.glob("*.aird")
+
+    command = [
+        "./capella", "-nosplash", "-consoleLog",
+        "-install", f"{tmp / 'capella'}/",
+        "-configuration", f"{tmp / 'capella' / 'configuration'}/",
+        "-application", "org.polarsys.capella.core.commandline.core",
+        "-appid", "org.polarsys.capella.core.validation.commandline",
+        "-data", str(tmp / "workspace"),
+        "-import", str(project),
+        "-input", f"model/{aird.name}",
+        "-outputfolder", "model/results", "-forceoutputfoldercreation",
+    ]  # fmt: skip
+    if shutil.which("xvfb-run"):
+        command[:0] = ["xvfb-run", "-a"]
+    run = subprocess.run(
+        command, cwd=tmp / "capella", timeout=TIMEOUT, text=True, errors="replace",
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )  # fmt: skip
+    # Its exit status tells whether it could run, not whether it found errors.
+    reports = list(project.glob("results/**/validation-results.html"))
+    if run.returncode or not reports:
+        print(run.stdout)
+        sys.exit(f"Capella could not validate the model (exit status {run.returncode})")
+
+    rows = re.findall(r"<tr>(.*?)</tr>", reports[0].read_text(errors="replace"), re.S)
+    cells = [re.findall(r"<td>(.*?)</td>", row, re.S) for row in rows]
+    return [[html.unescape(cell).strip() for cell in row] for row in cells if row]
+
+
+if len(sys.argv) not in (2, 3):
+    sys.exit(__doc__)
+capella = pathlib.Path(sys.argv[1]).resolve()
+model = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else ".").resolve()
+if not (capella / "capella").is_file():
+    sys.exit(f"{capella}: not a Capella installation")
+if len(list(model.glob("*.aird"))) != 1:
+    sys.exit(f"{model}: expected one .aird file")
+
+with tempfile.TemporaryDirectory(prefix="validate-capella-") as tmp:
+    results = validate(capella, model, pathlib.Path(tmp))
+
+warnings = collections.Counter(rule for _, level, rule, *_ in results if level == "Warning")
+for rule, count in warnings.most_common():
+    print(f"{rule} warning: {count}")
+# A rule that crashed is disabled, which Capella reports as an information.
+errors = 0
+for message, level, rule, *_ in results:
+    if level != "Warning":
+        print(f"{rule} {level.lower()}: {' '.join(message.split())}")
+        errors += level == "Error"
+print(f"{errors} errors, {warnings.total()} warnings")
+sys.exit(errors != 0)
