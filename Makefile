@@ -41,7 +41,7 @@ check-capella: export
 	$(CAPELLAMBSE_PYTHON) checks/validate-capella $(BUILD)/capella
 
 check-capella-app: export
-	checks/validate-capella-app $(CAPELLA) $(BUILD)/capella
+	checks/validate-capella-app "$(CAPELLA)" $(BUILD)/capella
 
 clean:
 	rm -rf $(BUILD)

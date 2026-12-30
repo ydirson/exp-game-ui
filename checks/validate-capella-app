@@ -5,24 +5,27 @@ Usage: validate-capella-app CAPELLA_DIR [MODEL_DIR]   (default: current director
 
 CAPELLA_DIR is a Capella installation, with the Requirements Viewpoint add-on
 when the model has requirements.  Prints the errors, and how many warnings
-there were for each rule; exits non-zero if there was any error, or if the
-validation could not run.
+there were for each rule; exits non-zero if there was any error, if a rule
+crashed, or if the validation could not run.  Needs Python 3.10.
 
 Capella runs on a copy of the model, with a configuration and a workspace of
-its own: neither the model nor the installation is written to, and Capella may
-be running meanwhile.  xvfb-run is used when available, to show no window.
+its own: neither the model nor the installation is written to.  xvfb-run is used when available, to show no window.
 """
 
 import collections
-import html
+import os
 import pathlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 
 TIMEOUT = 300  # seconds
+# Rules that crash whatever the model, for lack of an open session when Capella
+# runs from the command line.  Only the graphical interface can check them.
+UNCHECKED = {"REQ_Relation_02"}
 PROJECT = """<?xml version="1.0" encoding="UTF-8"?>
 <projectDescription><name>model</name></projectDescription>
 """
@@ -50,8 +53,34 @@ def private_installation(capella, copy):
     shutil.copytree(capella / "configuration" / bundles, copy / "configuration" / bundles)
 
 
+def run_capella(command, tmp):
+    """Return the exit status and the output, leaving no process behind."""
+    (tmp / "tmp").mkdir()
+    java_options = f"{os.environ.get('JAVA_TOOL_OPTIONS', '')} -Duser.home={tmp}"
+    run = subprocess.Popen(
+        command, cwd=tmp / "capella", text=True, errors="replace",
+        env=os.environ | {"TMPDIR": str(tmp / "tmp"), "JAVA_TOOL_OPTIONS": java_options},
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        start_new_session=True,  # to stop xvfb-run along with all it started
+    )  # fmt: skip
+    try:
+        output, _ = run.communicate(timeout=TIMEOUT)
+    except BaseException as interruption:
+        os.killpg(run.pid, signal.SIGTERM)
+        try:
+            output, _ = run.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            os.killpg(run.pid, signal.SIGKILL)
+            output, _ = run.communicate()
+        if isinstance(interruption, subprocess.TimeoutExpired):
+            print(output)
+            sys.exit(f"Capella did not finish within {TIMEOUT} seconds")
+        raise
+    return run.returncode, output
+
+
 def validate(capella, model, tmp):
-    """Return the results as (message, level, rule...) rows."""
+    """Return the results as (message, level, rule) tuples."""
     private_installation(capella, tmp / "capella")
     project = tmp / "model"
     project.mkdir()
@@ -63,6 +92,8 @@ def validate(capella, model, tmp):
 
     command = [
         "./capella", "-nosplash", "-consoleLog",
+        "--launcher.suppressErrors",  # they would wait in a window
+        "-nl", "en_US",
         "-install", f"{tmp / 'capella'}/",
         "-configuration", f"{tmp / 'capella' / 'configuration'}/",
         "-application", "org.polarsys.capella.core.commandline.core",
@@ -74,19 +105,19 @@ def validate(capella, model, tmp):
     ]  # fmt: skip
     if shutil.which("xvfb-run"):
         command[:0] = ["xvfb-run", "-a"]
-    run = subprocess.run(
-        command, cwd=tmp / "capella", timeout=TIMEOUT, text=True, errors="replace",
-        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-    )  # fmt: skip
-    # Its exit status tells whether it could run, not whether it found errors.
+    status, output = run_capella(command, tmp)
     reports = list(project.glob("results/**/validation-results.html"))
-    if run.returncode or not reports:
-        print(run.stdout)
-        sys.exit(f"Capella could not validate the model (exit status {run.returncode})")
+    if status or not reports:
+        print(output)
+        sys.exit(f"Capella could not validate the model (exit status {status})")
 
-    rows = re.findall(r"<tr>(.*?)</tr>", reports[0].read_text(errors="replace"), re.S)
-    cells = [re.findall(r"<td>(.*?)</td>", row, re.S) for row in rows]
-    return [[html.unescape(cell).strip() for cell in row] for row in cells if row]
+    # The names in the messages are not escaped, and may look like markup.
+    report = reports[0].read_text(errors="replace")
+    row = r"<tr><td>(.*?)</td><td>(Error|Warning|Info)</td><td>(.*?)</td>"
+    results = re.findall(row, report, re.S)
+    if len(results) != report.count("<tr><td>"):
+        sys.exit("Could not read all of Capella's report")
+    return results
 
 
 if len(sys.argv) not in (2, 3):
@@ -101,14 +132,18 @@ if len(list(model.glob("*.aird"))) != 1:
 with tempfile.TemporaryDirectory(prefix="validate-capella-") as tmp:
     results = validate(capella, model, pathlib.Path(tmp))
 
-warnings = collections.Counter(rule for _, level, rule, *_ in results if level == "Warning")
+warnings = collections.Counter(rule for _, level, rule in results if level == "Warning")
 for rule, count in warnings.most_common():
     print(f"{rule} warning: {count}")
-# A rule that crashed is disabled, which Capella reports as an information.
 errors = 0
-for message, level, rule, *_ in results:
+disabled = set()
+for message, level, rule in results:
     if level != "Warning":
         print(f"{rule} {level.lower()}: {' '.join(message.split())}")
         errors += level == "Error"
+    if level == "Info" and "is disabled" in message:  # as Capella does once it crashed
+        disabled.add(rule)
 print(f"{errors} errors, {warnings.total()} warnings")
-sys.exit(errors != 0)
+if disabled:
+    print("Rules not fully evaluated:", ", ".join(sorted(disabled)))
+sys.exit(errors != 0 or not disabled <= UNCHECKED)
