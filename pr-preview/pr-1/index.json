@@ -63,6 +63,19 @@
       ]
     },
     {
+      "category": "evolution",
+      "requirements": [
+        {
+          "id": "REQ-GUI",
+          "description": "It shall be possible to add a graphical interface without changing the part that holds the position and applies the moves",
+          "priority": "Medium",
+          "category": "evolution",
+          "safety_level": null,
+          "traces_to": []
+        }
+      ]
+    },
+    {
       "category": "interface",
       "requirements": [
         {
@@ -110,19 +123,6 @@
           "description": "The text interface shall show each piece by its FEN letter: K, Q, R, B, N, P for white, k, q, r, b, n, p for black",
           "priority": "High",
           "category": "interface",
-          "safety_level": null,
-          "traces_to": []
-        }
-      ]
-    },
-    {
-      "category": "evolution",
-      "requirements": [
-        {
-          "id": "REQ-GUI",
-          "description": "It shall be possible to add a graphical interface without changing the part that holds the position and applies the moves",
-          "priority": "Medium",
-          "category": "evolution",
           "safety_level": null,
           "traces_to": []
         }

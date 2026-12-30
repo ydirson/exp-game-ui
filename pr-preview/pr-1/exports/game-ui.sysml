@@ -32,7 +32,9 @@ package <game_ui> 'Game UI' {
         metadata def Path;
         metadata def Fmea;
         metadata def Interface;
-        metadata def Trace;
+        metadata def Trace {
+            attribute relation : String [0..1];
+        }
         metadata def Association;
         metadata def Iterate;
         metadata def Invariant;
@@ -667,6 +669,7 @@ package <game_ui> 'Game UI' {
     package Behaviors {
         occurrence <'SC-TURN'> 'A move, then a refusal' {
             attribute capability : String = "CR-TURN";
+            attribute kind : String = "DATA_FLOW";
             ref part 'l_LC-PLAYER' :> 'Game and text interface'::'LC-PLAYER' {
                 event occurrence m1_received;
                 then event occurrence m2_sent;
@@ -814,21 +817,21 @@ package <game_ui> 'Game UI' {
     #Trace dependency realizes from 'Chess application'::'SF-START' to 'Playing chess'::'OE-GAME'::'OAC-START';
     #Trace dependency realizes from 'Chess application'::'SF-HOLD' to 'Playing chess'::'OE-GAME'::'OAC-HOLD';
     #Trace dependency realizes from 'Chess application'::'SF-DRAW' to 'Playing chess'::'OE-GAME'::'OAC-HOLD';
-    satisfy Requirements::'REQ-START' by 'Chess application'::'SF-START';
-    satisfy Requirements::'REQ-MOVE' by 'Chess application'::'SF-APPLY';
-    satisfy Requirements::'REQ-CAPTURE' by 'Chess application'::'SF-APPLY';
-    satisfy Requirements::'REQ-STDIO' by 'Chess application'::'SYS-GAME-UI';
-    satisfy Requirements::'REQ-NOTATION' by 'Chess application'::'SF-READ';
-    satisfy Requirements::'REQ-PROMPT' by 'Chess application'::'SF-READ';
-    satisfy Requirements::'REQ-DISPLAY' by 'Chess application'::'SF-DRAW';
-    satisfy Requirements::'REQ-BOARD' by 'Chess application'::'SF-DRAW';
-    satisfy Requirements::'REQ-COORDINATES' by 'Chess application'::'SF-DRAW';
-    satisfy Requirements::'REQ-PIECES' by 'Chess application'::'SF-DRAW';
-    satisfy Requirements::'REQ-REJECT' by 'Chess application'::'SF-READ';
-    satisfy Requirements::'REQ-REJECT' by 'Chess application'::'SF-APPLY';
-    satisfy Requirements::'REQ-REJECT' by 'Chess application'::'SF-REPORT';
-    satisfy Requirements::'REQ-END' by 'Chess application'::'SF-READ';
-    satisfy Requirements::'REQ-GUI' by 'Chess application'::'SYS-GAME-UI';
+    satisfy Requirements::'REQ-START' by 'Chess application'::'SF-START' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-MOVE' by 'Chess application'::'SF-APPLY' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-CAPTURE' by 'Chess application'::'SF-APPLY' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-STDIO' by 'Chess application'::'SYS-GAME-UI' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-NOTATION' by 'Chess application'::'SF-READ' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-PROMPT' by 'Chess application'::'SF-READ' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-DISPLAY' by 'Chess application'::'SF-DRAW' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-BOARD' by 'Chess application'::'SF-DRAW' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-COORDINATES' by 'Chess application'::'SF-DRAW' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-PIECES' by 'Chess application'::'SF-DRAW' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-REJECT' by 'Chess application'::'SF-READ' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-REJECT' by 'Chess application'::'SF-APPLY' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-REJECT' by 'Chess application'::'SF-REPORT' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-END' by 'Chess application'::'SF-READ' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-GUI' by 'Chess application'::'SYS-GAME-UI' { @Trace { relation = "satisfies"; } }
     allocate 'Chess application'::'CE-STDIN' to 'Chess application'::'FE-INPUT';
     allocate 'Chess application'::'CE-STDOUT' to 'Chess application'::'FE-PROMPT';
     allocate 'Chess application'::'CE-STDOUT' to 'Chess application'::'FE-BOARD';
@@ -845,8 +848,8 @@ package <game_ui> 'Game UI' {
     allocate 'Game and text interface'::'LCE-MOVES' to 'Game and text interface'::'LFE-MOVE';
     allocate 'Game and text interface'::'LCE-POSITIONS' to 'Game and text interface'::'LFE-SHOWN';
     allocate 'Game and text interface'::'LCE-REFUSALS' to 'Game and text interface'::'LFE-BAD-MOVE';
-    satisfy Requirements::'REQ-STDIO' by 'Game and text interface'::'LC-TEXT';
-    satisfy Requirements::'REQ-GUI' by 'Game and text interface'::'LC-GAME';
+    satisfy Requirements::'REQ-STDIO' by 'Game and text interface'::'LC-TEXT' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-GUI' by 'Game and text interface'::'LC-GAME' { @Trace { relation = "satisfies"; } }
     allocate 'Python program in a terminal'::'PP-STDIO' to 'Python program in a terminal'::'PCE-STDIN';
     allocate 'Python program in a terminal'::'PP-STDIO' to 'Python program in a terminal'::'PCE-STDOUT';
     allocate 'Python program in a terminal'::'PCE-STDIN' to 'Python program in a terminal'::'PFE-INPUT';
@@ -861,6 +864,6 @@ package <game_ui> 'Game UI' {
     #Trace dependency realizes from 'Python program in a terminal'::'PCE-MOVE' to 'Game and text interface'::'LCE-MOVES';
     #Trace dependency realizes from 'Python program in a terminal'::'PCE-POSITION' to 'Game and text interface'::'LCE-POSITIONS';
     #Trace dependency realizes from 'Python program in a terminal'::'PCE-REFUSAL' to 'Game and text interface'::'LCE-REFUSALS';
-    satisfy Requirements::'REQ-STDIO' by 'Python program in a terminal'::'PN-PYTHON'.'PB-TEXT';
-    satisfy Requirements::'REQ-GUI' by 'Python program in a terminal'::'PN-PYTHON'.'PB-GAME';
+    satisfy Requirements::'REQ-STDIO' by 'Python program in a terminal'::'PN-PYTHON'.'PB-TEXT' { @Trace { relation = "satisfies"; } }
+    satisfy Requirements::'REQ-GUI' by 'Python program in a terminal'::'PN-PYTHON'.'PB-GAME' { @Trace { relation = "satisfies"; } }
 }
