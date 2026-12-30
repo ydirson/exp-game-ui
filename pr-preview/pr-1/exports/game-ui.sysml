@@ -78,6 +78,7 @@ package <game_ui> 'Game UI' {
         #ExchangeItem item def <'EI-GAME'> 'Game()' {
             doc /* Operation of the Game access interface (IF-GAME): start a game, with the standard chess initial position */
             attribute mechanism : String = "OPERATION";
+            ref item 'element_CL-GAME' : 'CL-GAME';
         }
         #ExchangeItem item def <'EI-PIECE-AT'> 'Game.piece_at(position: CellPosition) -> Piece | None' {
             doc /* Operation of the Game access interface (IF-GAME), carried by LCE-POSITIONS: the piece standing at a cell position, or None when the cell is empty. Raises ValueError when the position is out of the board */
@@ -130,6 +131,9 @@ package <game_ui> 'Game UI' {
             doc /* A piece, without the cell it stands on. A NamedTuple of game_ui.game */
             attribute type : 'EN-PIECE-TYPE';
             attribute color : 'EN-COLOR';
+        }
+        #Class item def <'CL-GAME'> Game {
+            doc /* A game being played, which holds the position without exposing it as a field. Its operations are EI-GAME, EI-PIECE-AT and EI-MOVE. A class of game_ui.game */
         }
         #Class item def <'CL-MOVE-REFUSED'> MoveRefused {
             doc /* The exception raised when the game refuses a move. An Exception of game_ui.game, without any text for the player */

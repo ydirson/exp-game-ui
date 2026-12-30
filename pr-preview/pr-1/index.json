@@ -10,6 +10,59 @@
   },
   "requirements": [
     {
+      "category": "functional",
+      "requirements": [
+        {
+          "id": "REQ-START",
+          "description": "A game shall start with the pieces on the standard chess initial position",
+          "priority": "High",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-MOVE",
+          "description": "A player shall be able to move any piece from its cell to any other cell of the board, at any time",
+          "priority": "High",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-CAPTURE",
+          "description": "When a piece moves to an occupied cell, the previous occupant shall disappear from the board, whatever its color. A move shall have no other effect on the position",
+          "priority": "High",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-DISPLAY",
+          "description": "The current position shall be displayed at the start of the game and after each move",
+          "priority": "High",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-REJECT",
+          "description": "An input line that is empty or otherwise not in the move notation, whose source cell is empty, or whose source and destination are the same cell shall leave the position unchanged and be reported to the player, without displaying the board again",
+          "priority": "Medium",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        },
+        {
+          "id": "REQ-END",
+          "description": "The application shall terminate when its standard input ends",
+          "priority": "Medium",
+          "category": "functional",
+          "safety_level": null,
+          "traces_to": []
+        }
+      ]
+    },
+    {
       "category": "interface",
       "requirements": [
         {
@@ -70,59 +123,6 @@
           "description": "It shall be possible to add a graphical interface without changing the part that holds the position and applies the moves",
           "priority": "Medium",
           "category": "evolution",
-          "safety_level": null,
-          "traces_to": []
-        }
-      ]
-    },
-    {
-      "category": "functional",
-      "requirements": [
-        {
-          "id": "REQ-START",
-          "description": "A game shall start with the pieces on the standard chess initial position",
-          "priority": "High",
-          "category": "functional",
-          "safety_level": null,
-          "traces_to": []
-        },
-        {
-          "id": "REQ-MOVE",
-          "description": "A player shall be able to move any piece from its cell to any other cell of the board, at any time",
-          "priority": "High",
-          "category": "functional",
-          "safety_level": null,
-          "traces_to": []
-        },
-        {
-          "id": "REQ-CAPTURE",
-          "description": "When a piece moves to an occupied cell, the previous occupant shall disappear from the board, whatever its color. A move shall have no other effect on the position",
-          "priority": "High",
-          "category": "functional",
-          "safety_level": null,
-          "traces_to": []
-        },
-        {
-          "id": "REQ-DISPLAY",
-          "description": "The current position shall be displayed at the start of the game and after each move",
-          "priority": "High",
-          "category": "functional",
-          "safety_level": null,
-          "traces_to": []
-        },
-        {
-          "id": "REQ-REJECT",
-          "description": "An input line that is empty or otherwise not in the move notation, whose source cell is empty, or whose source and destination are the same cell shall leave the position unchanged and be reported to the player, without displaying the board again",
-          "priority": "Medium",
-          "category": "functional",
-          "safety_level": null,
-          "traces_to": []
-        },
-        {
-          "id": "REQ-END",
-          "description": "The application shall terminate when its standard input ends",
-          "priority": "Medium",
-          "category": "functional",
           "safety_level": null,
           "traces_to": []
         }
@@ -1532,6 +1532,10 @@
         ]
       },
       {
+        "name": "Game",
+        "fields": []
+      },
+      {
         "name": "MoveRefused",
         "fields": [
           "reason: RefusalReason"
@@ -1571,7 +1575,9 @@
       {
         "name": "Game()",
         "mechanism": "OPERATION",
-        "elements": []
+        "elements": [
+          "Game"
+        ]
       },
       {
         "name": "Game.piece_at(position: CellPosition) -> Piece | None",
