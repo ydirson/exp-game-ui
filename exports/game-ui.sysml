@@ -36,6 +36,19 @@ package <game_ui> 'Game UI' {
         metadata def Association;
         metadata def Iterate;
         metadata def Invariant;
+        metadata def IoBinding;
+        metadata def Twin;
+        metadata def Rule;
+        metadata def Correspondence;
+        metadata def Stakeholder;
+        metadata def Region;
+        metadata def Beside;
+        metadata def Named;
+        metadata def Interaction;
+        metadata def Organization;
+        metadata def Document;
+        metadata def Risk;
+        metadata def Resource;
     }
     private import ArcadiaProfile::*;
     doc /* Minimal means to play chess: a board, its initial position, and pieces that move */
